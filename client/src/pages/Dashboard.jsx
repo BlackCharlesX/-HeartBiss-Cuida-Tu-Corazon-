@@ -69,6 +69,37 @@ function adjustColorBrightness(hex, percent) {
   return `#${rHex}${gHex}${bHex}`;
 }
 
+// Helper: Format a Date or ISO string as local YYYY-MM-DDTHH:mm for <input type="datetime-local">
+function toLocalDatetimeInput(dateInput = new Date()) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput)
+  if (Number.isNaN(d.getTime())) return ''
+  const tzOffsetMs = d.getTimezoneOffset() * 60000
+  return new Date(d.getTime() - tzOffsetMs).toISOString().slice(0, 16)
+}
+
+// Helper: Format a Date as local YYYY-MM-DD for <input type="date">
+function toLocalDateInput(dateInput = new Date()) {
+  return toLocalDatetimeInput(dateInput).slice(0, 10)
+}
+
+// Helper: Parse a Date or YYYY-MM-DD string into local start-of-day or end-of-day
+function parseLocalDateBoundary(dateInput, isEndOfDay = false) {
+  if (!dateInput) return null
+  let d
+  if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+    const [year, month, day] = dateInput.split('-').map(Number)
+    d = new Date(year, month - 1, day)
+  } else {
+    d = dateInput instanceof Date ? new Date(dateInput.getTime()) : new Date(dateInput)
+  }
+  if (isEndOfDay) {
+    d.setHours(23, 59, 59, 999)
+  } else {
+    d.setHours(0, 0, 0, 0)
+  }
+  return d
+}
+
 export default function Dashboard() {
   const { user, setUser } = useAuth()
   const { dark } = useTheme()
@@ -114,7 +145,7 @@ export default function Dashboard() {
   const [showModal, setShowModal] = useState(false)
   const [editRecord, setEditRecord] = useState(null) // null = create mode, record = edit mode
   const [recordToDelete, setRecordToDelete] = useState(null)
-  const [formData, setFormData] = useState({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: new Date().toISOString().slice(0, 16) })
+  const [formData, setFormData] = useState({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: toLocalDatetimeInput() })
   const [saving, setSaving] = useState(false)
   const [loadingData, setLoadingData] = useState(true)
   const [exporting, setExporting] = useState(false)
@@ -167,17 +198,60 @@ export default function Dashboard() {
     setShowCustomPicker(false)
     setExporting(true)
     try {
-      // Fetch records and filter by the requested date range
+      // Fetch fresh records and stats so newly registered metrics are always included
       const recordsEndpoint = selectedFamilyId
         ? `/family/${selectedFamilyId}/health`
         : '/health-tracking/records'
-      const allRecordsRes = await api.get(recordsEndpoint, { params: { limit: 500 } })
-      const from = fromDate ? new Date(fromDate) : (() => { const d = new Date(); d.setDate(d.getDate() - 30); return d })()
-      const to = toDate ? new Date(toDate) : new Date()
-      to.setHours(23, 59, 59, 999)  // include the full end day
-      const allRecords = (allRecordsRes.data.records || [])
-        .filter(r => { const d = new Date(r.recordedAt); return d >= from && d <= to })
-      const statsData = stats
+      const statsEndpoint = selectedFamilyId
+        ? `/family/${selectedFamilyId}/health/stats`
+        : '/health-tracking/stats'
+      const [allRecordsRes, freshStatsRes] = await Promise.all([
+        api.get(recordsEndpoint, { params: { limit: 1000 } }),
+        api.get(statsEndpoint).catch(() => ({ data: stats })),
+      ])
+
+      const apiRecords = allRecordsRes.data.records || []
+      const mergedMap = new Map()
+      for (const r of [...apiRecords, ...records]) {
+        if (r && r.id && !mergedMap.has(r.id)) {
+          mergedMap.set(r.id, r)
+        }
+      }
+      const mergedRecords = Array.from(mergedMap.values()).sort(
+        (a, b) => new Date(b.recordedAt) - new Date(a.recordedAt) || new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+      )
+
+      const from = fromDate
+        ? parseLocalDateBoundary(fromDate, false)
+        : (() => {
+            const d = new Date()
+            d.setDate(d.getDate() - 30)
+            d.setHours(0, 0, 0, 0)
+            return d
+          })()
+      const to = toDate
+        ? parseLocalDateBoundary(toDate, true)
+        : (() => {
+            const d = new Date()
+            d.setDate(d.getDate() + 1)
+            d.setHours(23, 59, 59, 999)
+            return d
+          })()
+
+      const allRecords = mergedRecords.filter(r => {
+        const d = new Date(r.recordedAt)
+        return d >= from && d <= to
+      })
+      const freshStats = freshStatsRes?.data || stats
+      const statsData = {
+        ...freshStats,
+        latest: { ...(freshStats?.latest || {}) },
+      }
+      TYPES.forEach(t => {
+        const latestInRange = allRecords.find(r => r.type === t.key)
+        const latestAny = mergedRecords.find(r => r.type === t.key)
+        statsData.latest[t.key] = latestInRange || freshStats?.latest?.[t.key] || latestAny || null
+      })
 
       // ── Load logos (base64 + natural dimensions) ─────────
       const loadLogo = (url) => new Promise((resolve) => {
@@ -544,8 +618,8 @@ export default function Dashboard() {
 
       // Force download with .pdf extension
       const pdfName = isViewingFamily && selectedMember
-        ? `Reporte_Salud_${selectedMember.name?.split(' ')[0]}_${new Date().toISOString().split('T')[0]}.pdf`
-        : `Reporte_Salud_${new Date().toISOString().split('T')[0]}.pdf`
+        ? `Reporte_Salud_${selectedMember.name?.split(' ')[0]}_${toLocalDateInput()}.pdf`
+        : `Reporte_Salud_${toLocalDateInput()}.pdf`
 
       if (Capacitor.isNativePlatform()) {
         const base64Data = pdf.output('datauristring').split(',')[1]
@@ -643,6 +717,8 @@ export default function Dashboard() {
     e.preventDefault()
     setSaving(true)
     try {
+      const parsedDate = formData.recordedAt ? new Date(formData.recordedAt) : new Date()
+      const isoRecordedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString()
       const payload = {
         type: formData.type,
         value: parseFloat(formData.value),
@@ -652,7 +728,7 @@ export default function Dashboard() {
             ? parseFloat(formData.heightCm)
             : undefined,
         notes: formData.notes || undefined,
-        recordedAt: formData.recordedAt,
+        recordedAt: isoRecordedAt,
       }
       // ── Persist height in localStorage so it survives across sessions ──────
       if (formData.type === 'weight' && formData.heightCm) {
@@ -680,8 +756,8 @@ export default function Dashboard() {
         }
       }
       setShowModal(false)
-      setFormData({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: new Date().toISOString().slice(0, 16) })
-      fetchData()
+      setFormData({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: toLocalDatetimeInput() })
+      await fetchData()
     } catch (err) {
       console.error('Error saving:', err)
       alert(err.response?.data?.error || 'Error al guardar el registro. Por favor, verifica los datos e intenta de nuevo.')
@@ -709,7 +785,7 @@ export default function Dashboard() {
       value2: '',
       heightCm: hcm,
       notes: '',
-      recordedAt: new Date().toISOString().slice(0, 16)
+      recordedAt: toLocalDatetimeInput()
     })
     setEditRecord(null)
     setShowModal(true)
@@ -933,7 +1009,7 @@ export default function Dashboard() {
                         <input
                           type="date"
                           value={customFrom}
-                          max={customTo || new Date().toISOString().slice(0, 10)}
+                          max={customTo || toLocalDateInput()}
                           onChange={e => setCustomFrom(e.target.value)}
                           style={{ width: '100%', padding: '0.45rem 0.65rem', borderRadius: '8px', border: '1.5px solid var(--color-surface-300)', background: 'var(--color-surface-50)', color: 'var(--color-surface-800)', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
                         />
@@ -944,7 +1020,7 @@ export default function Dashboard() {
                           type="date"
                           value={customTo}
                           min={customFrom}
-                          max={new Date().toISOString().slice(0, 10)}
+                          max={toLocalDateInput()}
                           onChange={e => setCustomTo(e.target.value)}
                           style={{ width: '100%', padding: '0.45rem 0.65rem', borderRadius: '8px', border: '1.5px solid var(--color-surface-300)', background: 'var(--color-surface-50)', color: 'var(--color-surface-800)', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
                         />
@@ -1590,7 +1666,7 @@ export default function Dashboard() {
                     <button title="Editar"
                       onClick={() => {
                         setEditRecord(r)
-                        setFormData({ type: r.type, value: r.value, value2: r.value2 || '', heightCm: r.type === 'weight' ? (String(r.value2 || '') || savedHeight) : '', notes: r.notes || '', recordedAt: new Date(r.recordedAt).toISOString().slice(0, 16) })
+                        setFormData({ type: r.type, value: r.value, value2: r.value2 || '', heightCm: r.type === 'weight' ? (String(r.value2 || '') || savedHeight) : '', notes: r.notes || '', recordedAt: toLocalDatetimeInput(r.recordedAt) })
                         setShowModal(true)
                       }}
                       style={{ padding: '0.35rem 0.6rem', borderRadius: '8px', border: dark ? '1.5px solid var(--color-surface-300)' : '1.5px solid var(--color-surface-200)', background: dark ? 'var(--color-surface-200)' : 'white', color: dark ? '#ffffff' : 'var(--color-surface-500)', cursor: 'pointer', fontSize: '0.8rem', transition: 'all 0.15s' }}
@@ -1658,7 +1734,7 @@ export default function Dashboard() {
                 {editRecord ? 'Editar Registro' : 'Nuevo Registro de Salud'}
               </h3>
               <button
-                onClick={() => { setShowModal(false); setEditRecord(null); setFormData({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: new Date().toISOString().slice(0, 16) }) }}
+                onClick={() => { setShowModal(false); setEditRecord(null); setFormData({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: toLocalDatetimeInput() }) }}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-surface-400)', fontSize: '1.25rem' }}
               >
                 <FaTimes />

@@ -166,8 +166,8 @@ router.get('/:memberId/health', async (req, res, next) => {
 
     const records = await HealthRecord.findAll({
       where,
-      order: [['recordedAt', 'DESC']],
-      limit: Math.min(parseInt(limit), 200),
+      order: [['recordedAt', 'DESC'], ['createdAt', 'DESC']],
+      limit: Math.min(parseInt(limit) || 100, 1000),
     })
 
     res.json({ records })
@@ -272,7 +272,7 @@ router.get('/:memberId/health/stats', async (req, res, next) => {
     for (const type of types) {
       const record = await HealthRecord.findOne({
         where: { familyMemberId: memberId, type },
-        order: [['recordedAt', 'DESC']],
+        order: [['recordedAt', 'DESC'], ['createdAt', 'DESC']],
       })
       latest[type] = record || null
     }

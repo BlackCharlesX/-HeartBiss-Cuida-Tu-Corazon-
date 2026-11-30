@@ -21,6 +21,14 @@ const TYPES = [
   { key: 'triglycerides', label: 'Triglicéridos', icon: FaFlask, unit: 'mg/dL', color: 'var(--color-metric-triglycerides)', gradient: ['var(--color-metric-triglycerides-grad-0)', 'var(--color-metric-triglycerides-grad-1)'] },
 ]
 
+// Helper: Format a Date or ISO string as local YYYY-MM-DDTHH:mm for <input type="datetime-local">
+function toLocalDatetimeInput(dateInput = new Date()) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput)
+  if (Number.isNaN(d.getTime())) return ''
+  const tzOffsetMs = d.getTimezoneOffset() * 60000
+  return new Date(d.getTime() - tzOffsetMs).toISOString().slice(0, 16)
+}
+
 export default function FamilyHealthTab({ memberId }) {
   const [stats, setStats] = useState(null)
   const [records, setRecords] = useState([])
@@ -46,7 +54,7 @@ export default function FamilyHealthTab({ memberId }) {
   const [showModal, setShowModal] = useState(false)
   const [formData, setFormData] = useState({
     type: 'weight', value: '', value2: '', heightCm: '', notes: '',
-    recordedAt: new Date().toISOString().slice(0, 16),
+    recordedAt: toLocalDatetimeInput(),
   })
   const [saving, setSaving] = useState(false)
 
@@ -72,6 +80,8 @@ export default function FamilyHealthTab({ memberId }) {
     e.preventDefault()
     setSaving(true)
     try {
+      const parsedDate = formData.recordedAt ? new Date(formData.recordedAt) : new Date()
+      const isoRecordedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString()
       await api.post(`/family/${memberId}/health`, {
         type: formData.type,
         value: parseFloat(formData.value),
@@ -81,15 +91,15 @@ export default function FamilyHealthTab({ memberId }) {
             ? parseFloat(formData.heightCm)
             : undefined,
         notes: formData.notes || undefined,
-        recordedAt: formData.recordedAt,
+        recordedAt: isoRecordedAt,
       })
       // ── Persist height in localStorage ──────────────────────────────
       if (formData.type === 'weight' && formData.heightCm) {
         localStorage.setItem(`bmi_height_family_${memberId}`, formData.heightCm)
       }
       setShowModal(false)
-      setFormData({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: new Date().toISOString().slice(0, 16) })
-      fetchData()
+      setFormData({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: toLocalDatetimeInput() })
+      await fetchData()
     } catch (err) {
       console.error('Error saving:', err)
       alert(err.response?.data?.error || 'Error al guardar el registro')
@@ -303,7 +313,7 @@ export default function FamilyHealthTab({ memberId }) {
           </h3>
           <button onClick={() => {
             const hcm = activeType === 'weight' ? savedHeight : ''
-            setFormData(f => ({ ...f, type: activeType, heightCm: hcm }))
+            setFormData(f => ({ ...f, type: activeType, heightCm: hcm, recordedAt: toLocalDatetimeInput() }))
             setShowModal(true)
           }}
             style={{

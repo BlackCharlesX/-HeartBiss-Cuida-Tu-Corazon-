@@ -200,7 +200,8 @@ export default function DoctorPanel() {
     if (months) {
       const from = new Date()
       from.setMonth(from.getMonth() - months)
-      dateFrom = from.toISOString().slice(0, 10)
+      const tzOffsetMs = from.getTimezoneOffset() * 60000
+      dateFrom = new Date(from.getTime() - tzOffsetMs).toISOString().slice(0, 10)
       label = `Últimos ${months} mes${months > 1 ? 'es' : ''}`
     } else if (customFrom || customTo) {
       label = `Rango (${customFrom || 'Inicio'} al ${customTo || 'Hoy'})`
