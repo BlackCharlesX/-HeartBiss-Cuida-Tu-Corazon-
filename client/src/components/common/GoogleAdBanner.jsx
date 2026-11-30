@@ -161,10 +161,27 @@ export default function GoogleAdBanner({
 }) {
   const { dark } = useTheme()
   const fetchedConfig = useGoogleAdsConfig()
-  const [dismissed, setDismissed] = useState(false)
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem(`jcs_ad_dismissed_${placement}`) === '1'
+    } catch {
+      return false
+    }
+  })
+  const [isInView, setIsInView] = useState(() => forcePreview || typeof IntersectionObserver === 'undefined')
   const [showAdChoicesInfo, setShowAdChoicesInfo] = useState(false)
+  const containerRef = useRef(null)
   const insRef = useRef(null)
   const pushedKeyRef = useRef('')
+
+  const handleDismiss = () => {
+    setDismissed(true)
+    try {
+      sessionStorage.setItem(`jcs_ad_dismissed_${placement}`, '1')
+    } catch {
+      // Ignore storage error
+    }
+  }
 
   const effectiveConfig = previewConfigOverride
     ? normalizeConfig(previewConfigOverride)
@@ -217,9 +234,10 @@ export default function GoogleAdBanner({
         if (!cancelled && typeof adMobPlugin.showBanner === 'function') {
           await adMobPlugin.showBanner({
             adId: adUnitId,
+            adSize: 'ADAPTIVE_BANNER',
             isTesting: Boolean(effectiveConfig.admobTestMode),
             position: 'BOTTOM_CENTER',
-            margin: 0,
+            margin: 56,
           })
         }
       } catch (err) {
@@ -245,9 +263,31 @@ export default function GoogleAdBanner({
     effectiveConfig.admobBannerId,
   ])
 
-  // Load Google AdSense script and push ad unit when in live web mode
+  // Lazy Viewability: observe container so Google AdSense only loads when approaching viewport
   useEffect(() => {
+    if (isInView) return
     if (!shouldRender || usePreviewBanner || !hasValidAdsense) return
+    const el = containerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          setIsInView(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '220px 0px' }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [isInView, shouldRender, usePreviewBanner, hasValidAdsense])
+
+  // Load Google AdSense script and push ad unit when visible in live web mode
+  useEffect(() => {
+    if (!shouldRender || usePreviewBanner || !hasValidAdsense || !isInView) return
     const clientId = effectiveConfig.adsenseClientId.trim()
     ensureAdsenseScript(clientId)
 
@@ -266,7 +306,7 @@ export default function GoogleAdBanner({
     }, 150)
 
     return () => clearTimeout(timer)
-  }, [shouldRender, usePreviewBanner, hasValidAdsense, effectiveConfig.adsenseClientId, resolvedSlotId, placement, variant])
+  }, [shouldRender, usePreviewBanner, hasValidAdsense, isInView, effectiveConfig.adsenseClientId, resolvedSlotId, placement, variant])
 
   if (!shouldRender) return null
   if (dismissed && !forcePreview) return null
@@ -278,27 +318,34 @@ export default function GoogleAdBanner({
     if (!hasValidAdsense) return null
     return (
       <aside
+        ref={containerRef}
+        data-jcs-ad="live"
         aria-label="Publicidad de Google Ads"
         style={{
           width: '100%',
+          maxWidth: isInArticle ? '760px' : '980px',
           margin: '0 auto',
-          padding: isInArticle ? '1rem' : '0.75rem 1rem',
-          borderRadius: 'var(--radius-xl, 16px)',
-          background: dark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
-          border: `1px solid ${dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}`,
+          padding: isInArticle ? '0.65rem 0.85rem' : '0.5rem 0.85rem',
+          borderRadius: 'var(--radius-lg, 12px)',
+          background: dark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)',
+          border: `1px solid ${dark ? 'rgba(200, 153, 83, 0.22)' : 'rgba(122, 67, 58, 0.16)'}`,
           overflow: 'hidden',
           ...style,
         }}
       >
+        <style>{`
+          .adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
+          aside[data-jcs-ad="live"]:has(.adsbygoogle[data-ad-status="unfilled"]) { display: none !important; }
+        `}</style>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: '0.4rem',
-            fontSize: '0.65rem',
+            marginBottom: '0.35rem',
+            fontSize: '0.62rem',
             fontWeight: '700',
-            letterSpacing: '0.08em',
+            letterSpacing: '0.07em',
             textTransform: 'uppercase',
             color: dark ? '#9ea4b0' : '#7d6e5e',
           }}
@@ -312,7 +359,7 @@ export default function GoogleAdBanner({
           className="adsbygoogle"
           style={{
             display: 'block',
-            minHeight: isInArticle ? '120px' : '90px',
+            minHeight: isInArticle ? '100px' : '84px',
             textAlign: 'center',
           }}
           data-ad-client={effectiveConfig.adsenseClientId.trim()}
@@ -335,15 +382,18 @@ export default function GoogleAdBanner({
 
   return (
     <aside
+      ref={containerRef}
       aria-label="Espacio de Anuncio Google Ads"
       style={{
         width: '100%',
-        borderRadius: 'var(--radius-xl, 16px)',
+        maxWidth: isInArticle ? '760px' : '980px',
+        margin: '0 auto',
+        borderRadius: 'var(--radius-lg, 12px)',
         background: dark
-          ? 'linear-gradient(135deg, rgba(43, 24, 21, 0.94), rgba(31, 18, 16, 0.98))'
+          ? 'linear-gradient(135deg, rgba(43, 24, 21, 0.9), rgba(31, 18, 16, 0.94))'
           : 'linear-gradient(135deg, var(--color-surface-100, #F8F4EB), var(--color-surface-50, #FFFFFF))',
-        border: `1.5px dashed ${dark ? 'rgba(200, 153, 83, 0.4)' : 'rgba(122, 67, 58, 0.28)'}`,
-        boxShadow: 'var(--shadow-card, 0 2px 10px rgba(0,0,0,0.06))',
+        border: `1px solid ${dark ? 'rgba(200, 153, 83, 0.22)' : 'rgba(122, 67, 58, 0.16)'}`,
+        boxShadow: 'var(--shadow-card, 0 2px 8px rgba(0,0,0,0.05))',
         overflow: 'hidden',
         transition: 'all 0.25s ease',
         ...style,
@@ -356,10 +406,10 @@ export default function GoogleAdBanner({
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '0.5rem',
-          padding: '0.45rem 0.95rem',
-          background: dark ? 'rgba(0,0,0,0.22)' : 'rgba(122, 67, 58, 0.06)',
-          borderBottom: `1px solid ${dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)'}`,
+          gap: '0.4rem',
+          padding: '0.35rem 0.85rem',
+          background: dark ? 'rgba(0,0,0,0.18)' : 'rgba(122, 67, 58, 0.045)',
+          borderBottom: `1px solid ${dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)'}`,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -419,15 +469,15 @@ export default function GoogleAdBanner({
           {!forcePreview && (
             <button
               type="button"
-              onClick={() => setDismissed(true)}
-              aria-label="Ocultar anuncio temporalmente"
-              title="Ocultar anuncio temporalmente"
+              onClick={handleDismiss}
+              aria-label="Ocultar anuncio en esta sesión"
+              title="Ocultar anuncio en esta sesión"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: '22px',
-                height: '22px',
+                width: '20px',
+                height: '20px',
                 borderRadius: '50%',
                 border: 'none',
                 cursor: 'pointer',
@@ -435,7 +485,7 @@ export default function GoogleAdBanner({
                 color: dark ? '#c5bfae' : '#5c5248',
               }}
             >
-              <FaTimes size={10} />
+              <FaTimes size={9} />
             </button>
           )}
         </div>
@@ -445,9 +495,9 @@ export default function GoogleAdBanner({
       {showAdChoicesInfo && (
         <div
           style={{
-            padding: '0.55rem 0.95rem',
-            fontSize: '0.75rem',
-            lineHeight: 1.5,
+            padding: '0.45rem 0.85rem',
+            fontSize: '0.73rem',
+            lineHeight: 1.45,
             background: dark ? 'rgba(2, 132, 199, 0.14)' : '#e0f2fe',
             color: dark ? '#bae6fd' : '#0369a1',
             borderBottom: `1px solid ${dark ? 'rgba(255,255,255,0.07)' : '#bae6fd'}`,
@@ -465,36 +515,36 @@ export default function GoogleAdBanner({
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: isInArticle ? '1rem' : '1.15rem',
-          padding: isInArticle ? '1.15rem 1.25rem' : '1rem 1.25rem',
+          gap: '0.85rem',
+          padding: isInArticle ? '0.85rem 1rem' : '0.75rem 1rem',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flex: '1 1 280px', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: '1 1 260px', minWidth: 0 }}>
           <div
             style={{
-              width: isInArticle ? '50px' : '44px',
-              height: isInArticle ? '50px' : '44px',
-              borderRadius: '12px',
+              width: '36px',
+              height: '36px',
+              borderRadius: '10px',
               flexShrink: 0,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               background: 'linear-gradient(135deg, var(--color-primary-500, #7A433A), var(--color-primary-700, #522B24))',
               color: '#FFFFFF',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
             }}
           >
-            <FaBullhorn size={isInArticle ? 20 : 18} />
+            <FaBullhorn size={15} />
           </div>
 
           <div style={{ minWidth: 0, flex: 1 }}>
             <h4
               style={{
-                margin: '0 0 0.25rem',
-                fontSize: isInArticle ? '1rem' : '0.95rem',
+                margin: '0 0 0.15rem',
+                fontSize: isInArticle ? '0.92rem' : '0.88rem',
                 fontWeight: '800',
                 color: dark ? '#F5ECE1' : 'var(--color-surface-900, #1a1715)',
-                lineHeight: 1.3,
+                lineHeight: 1.25,
               }}
             >
               {effectiveConfig.previewHeadline}
@@ -502,9 +552,9 @@ export default function GoogleAdBanner({
             <p
               style={{
                 margin: 0,
-                fontSize: '0.8rem',
+                fontSize: '0.76rem',
                 color: dark ? '#D9C8B8' : 'var(--color-surface-600, #5c5248)',
-                lineHeight: 1.45,
+                lineHeight: 1.4,
               }}
             >
               {effectiveConfig.previewDescription}
@@ -521,20 +571,20 @@ export default function GoogleAdBanner({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.45rem',
-                padding: '0.6rem 1.15rem',
+                gap: '0.4rem',
+                padding: '0.45rem 0.95rem',
                 borderRadius: '9999px',
                 background: 'var(--color-primary-500, #7A433A)',
                 color: '#FFFFFF',
                 fontWeight: '700',
-                fontSize: '0.82rem',
+                fontSize: '0.78rem',
                 textDecoration: 'none',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                 transition: 'transform 0.2s ease',
               }}
             >
               <span>{effectiveConfig.previewCtaText || 'Más información'}</span>
-              <FaExternalLinkAlt size={10} />
+              <FaExternalLinkAlt size={9} />
             </a>
           ) : (
             <Link
@@ -542,20 +592,20 @@ export default function GoogleAdBanner({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.45rem',
-                padding: '0.6rem 1.15rem',
+                gap: '0.4rem',
+                padding: '0.45rem 0.95rem',
                 borderRadius: '9999px',
                 background: 'var(--color-primary-500, #7A433A)',
                 color: '#FFFFFF',
                 fontWeight: '700',
-                fontSize: '0.82rem',
+                fontSize: '0.78rem',
                 textDecoration: 'none',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                 transition: 'transform 0.2s ease',
               }}
             >
               <span>{effectiveConfig.previewCtaText || 'Más información'}</span>
-              <FaExternalLinkAlt size={10} />
+              <FaExternalLinkAlt size={9} />
             </Link>
           )}
         </div>

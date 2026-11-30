@@ -103,11 +103,6 @@ export default function Diseases() {
         </div>
       </div>
 
-      {/* Google Ads Banner (Enfermedades) */}
-      <div style={{ marginBottom: '1.75rem' }}>
-        <GoogleAdBanner placement="diseases" variant="banner" />
-      </div>
-
       {/* Diseases Grid */}
       {loading ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.25rem' }}>
@@ -211,6 +206,13 @@ export default function Diseases() {
               </div>
             </Link>
           ))}
+        </div>
+      )}
+
+      {/* Google Ads Banner (Enfermedades - no invasivo al final del listado) */}
+      {!loading && diseases.length > 0 && (
+        <div style={{ marginTop: '2.25rem' }}>
+          <GoogleAdBanner placement="diseases" variant="banner" />
         </div>
       )}
     </div>

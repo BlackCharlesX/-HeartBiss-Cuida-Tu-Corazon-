@@ -423,11 +423,6 @@ export default function Nutraceuticals() {
       {/* ── Content ───────────────────────────────────────── */}
       <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '3rem 1.5rem 4rem' }}>
 
-        {/* Google Ads Banner (Nutracéuticos) */}
-        <div style={{ marginBottom: '2rem' }}>
-          <GoogleAdBanner placement="nutraceuticals" variant="banner" />
-        </div>
-
         {/* Loading */}
         {loading && (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '5rem 0' }}>
@@ -487,6 +482,11 @@ export default function Nutraceuticals() {
                 <p style={{ fontSize: '1rem' }}>No hay productos para este filtro.</p>
               </div>
             )}
+
+            {/* Google Ads Banner (Nutracéuticos - no invasivo al final del catálogo) */}
+            <div style={{ marginTop: '2.5rem' }}>
+              <GoogleAdBanner placement="nutraceuticals" variant="banner" />
+            </div>
           </>
         )}
       </section>

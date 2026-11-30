@@ -400,11 +400,6 @@ export default function Programs() {
         </div>
       </div>
 
-      {/* Google Ads Banner (Programas) */}
-      <div style={{ marginBottom: '1.75rem' }}>
-        <GoogleAdBanner placement="programs" variant="banner" />
-      </div>
-
       {/* Programs List */}
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -678,6 +673,13 @@ export default function Programs() {
               </div>
             )
           })}
+        </div>
+      )}
+
+      {/* Google Ads Banner (Programas - no invasivo al final del listado) */}
+      {!loading && programs.length > 0 && (
+        <div style={{ marginTop: '2.25rem' }}>
+          <GoogleAdBanner placement="programs" variant="banner" />
         </div>
       )}
 

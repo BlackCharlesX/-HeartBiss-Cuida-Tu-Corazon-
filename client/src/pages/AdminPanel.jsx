@@ -4133,27 +4133,27 @@ const AD_PLACEMENT_OPTIONS = [
   {
     key: 'home',
     label: 'Página de Inicio',
-    desc: 'Banner horizontal entre las estadísticas ECNT y los accesos rápidos.',
+    desc: 'Banner compacto entre las estadísticas ECNT y los accesos rápidos.',
   },
   {
     key: 'news',
     label: 'Noticias y Avisos',
-    desc: 'Banner debajo del conteo de noticias y antes de la cuadrícula de notas.',
+    desc: 'Banner no invasivo al final de la cuadrícula de noticias (antes de paginación).',
   },
   {
     key: 'diseases',
     label: 'Catálogo y Fichas de Enfermedades',
-    desc: 'Banner en el catálogo de ECNT y bloque in-article al final de cada ficha médica.',
+    desc: 'Banner al pie del catálogo de ECNT y bloque in-article al concluir cada ficha médica.',
   },
   {
     key: 'programs',
     label: 'Programas Sociales',
-    desc: 'Banner informativo entre los filtros de búsqueda y la lista de programas.',
+    desc: 'Banner compacto al final de la lista de programas disponibles.',
   },
   {
     key: 'nutraceuticals',
     label: 'Hecho en Tamaulipas (Nutracéuticos)',
-    desc: 'Banner superior en el catálogo estatal y bloque in-article en el detalle del producto.',
+    desc: 'Banner al pie del catálogo estatal y bloque in-article en el detalle del producto.',
   },
   {
     key: 'articles',

@@ -186,11 +186,6 @@ export default function News() {
           {loading ? 'Cargando...' : `${total} noticia${total !== 1 ? 's' : ''} publicada${total !== 1 ? 's' : ''}`}
         </p>
 
-        {/* Google Ads Banner (Noticias) */}
-        <div style={{ marginBottom: '2rem' }}>
-          <GoogleAdBanner placement="news" variant="banner" />
-        </div>
-
         {/* Loading / Empty / Grid */}
         {loading ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
@@ -212,6 +207,13 @@ export default function News() {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
             {posts.map(p => <NewsCard key={p.id} post={p} />)}
+          </div>
+        )}
+
+        {/* Google Ads Banner (Noticias - no invasivo al final del listado) */}
+        {!loading && posts.length > 0 && (
+          <div style={{ marginTop: '2.25rem' }}>
+            <GoogleAdBanner placement="news" variant="banner" />
           </div>
         )}
 
