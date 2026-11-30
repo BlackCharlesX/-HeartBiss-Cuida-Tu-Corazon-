@@ -11,7 +11,7 @@ const ADMOB_ANDROID_TEST_BANNER = 'ca-app-pub-3940256099942544/6300978111'
 export const DEFAULT_ADS_CONFIG = {
   isEnabled: true,
   previewMode: true,
-  adsenseClientId: '',
+  adsenseClientId: 'ca-pub-5493176616479569',
   adsenseSlotId: '',
   admobAppId: '',
   admobBannerId: '',

@@ -4,7 +4,7 @@ import { sequelize } from '../config/database.js'
 export const DEFAULT_ADS_CONFIG = {
   isEnabled: true,
   previewMode: true,
-  adsenseClientId: '',
+  adsenseClientId: 'ca-pub-5493176616479569',
   adsenseSlotId: '',
   admobAppId: '',
   admobBannerId: '',
@@ -45,7 +45,7 @@ const AdsConfig = sequelize.define(
     adsenseClientId: {
       type: DataTypes.STRING(120),
       allowNull: false,
-      defaultValue: '',
+      defaultValue: DEFAULT_ADS_CONFIG.adsenseClientId,
     },
     adsenseSlotId: {
       type: DataTypes.STRING(120),
@@ -112,6 +112,9 @@ export async function ensureDefaultAdsConfig() {
     let config = await AdsConfig.findOne({ order: [['id', 'ASC']] })
     if (!config) {
       config = await AdsConfig.create({ ...DEFAULT_ADS_CONFIG })
+    } else if (!config.adsenseClientId) {
+      config.adsenseClientId = DEFAULT_ADS_CONFIG.adsenseClientId
+      await config.save()
     }
     return config
   } catch (err) {
