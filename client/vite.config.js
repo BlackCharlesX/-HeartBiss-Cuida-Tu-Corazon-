@@ -12,7 +12,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'logo.png', 'logo-light.png', 'logo-dark.png'],
+      includeAssets: ['favicon.svg', 'logo.png', 'logo-light.png', 'logo-dark.png', 'ads.txt'],
       manifest: {
         name: 'HeartBliss — Cuida tu Corazón',
         short_name: 'HeartBliss',
@@ -43,7 +43,8 @@ export default defineConfig({
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,json}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,json,txt}'],
+        navigateFallbackDenylist: [/^\/ads\.txt$/, /^\/robots\.txt$/, /^\/api\/.*/],
         runtimeCaching: [
           {
             urlPattern: /\/api\/.*$/,

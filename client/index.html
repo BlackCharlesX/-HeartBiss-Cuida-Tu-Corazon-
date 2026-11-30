@@ -17,6 +17,20 @@
     <meta name="google-adsense-account" content="ca-pub-5493176616479569" />
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5493176616479569"
      crossorigin="anonymous" data-adsense-client="ca-pub-5493176616479569"></script>
+    <script>
+      if (window.location.pathname === '/ads.txt') {
+        document.documentElement.style.background = '#ffffff';
+        document.write('<style>#root{display:none!important;}body{background:#fff!important;color:#000!important;margin:8px!important;}</style>');
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { r.update(); });
+          }).catch(function () {});
+        }
+        window.addEventListener('DOMContentLoaded', function () {
+          document.body.innerHTML = '<pre style="font-family:monospace;font-size:13px;white-space:pre-wrap;word-wrap:break-word;margin:0;color:#000;">google.com, pub-5493176616479569, DIRECT, f08c47fec0942fa0</pre>';
+        });
+      }
+    </script>
     <style type="text/css">
       /* Strict overrides to hide Google Translate banner, tooltips and page offsets */
       html, body {
