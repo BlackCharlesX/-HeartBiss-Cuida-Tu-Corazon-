@@ -8,6 +8,7 @@ import {
 } from 'react-icons/fa'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
+import GoogleAdBanner from '../components/common/GoogleAdBanner'
 
 // ── Constants ──────────────────────────────────────────────────
 const PROGRAM_TYPES = [
@@ -397,6 +398,11 @@ export default function Programs() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Google Ads Banner (Programas) */}
+      <div style={{ marginBottom: '1.75rem' }}>
+        <GoogleAdBanner placement="programs" variant="banner" />
       </div>
 
       {/* Programs List */}

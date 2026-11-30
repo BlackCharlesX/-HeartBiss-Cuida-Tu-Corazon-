@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { getApiBaseUrl } from '../services/api'
 import { FaCalendarAlt, FaPen, FaCamera } from 'react-icons/fa'
+import GoogleAdBanner from '../components/common/GoogleAdBanner'
 
 const API_BASE = getApiBaseUrl()
 const imgSrc = (p) => !p ? null : p.startsWith('http') ? p : `${API_BASE}/${p}`
@@ -180,6 +181,11 @@ export default function NewsDetail() {
           }}
           dangerouslySetInnerHTML={{ __html: parseMarkdown(post.content, post.images) }}
         />
+
+        {/* Google Ads Banner (In-Article) */}
+        <div style={{ margin: '2rem 0' }}>
+          <GoogleAdBanner placement="articles" variant="in-article" />
+        </div>
 
         {/* Gallery */}
         {galleryImages.length > 0 && (

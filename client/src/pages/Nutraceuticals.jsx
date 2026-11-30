@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import api, { getApiBaseUrl } from '../services/api'
 import { useTheme } from '../context/ThemeContext'
+import GoogleAdBanner from '../components/common/GoogleAdBanner'
 
 const API_BASE = getApiBaseUrl()
 
@@ -421,6 +422,11 @@ export default function Nutraceuticals() {
 
       {/* ── Content ───────────────────────────────────────── */}
       <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '3rem 1.5rem 4rem' }}>
+
+        {/* Google Ads Banner (Nutracéuticos) */}
+        <div style={{ marginBottom: '2rem' }}>
+          <GoogleAdBanner placement="nutraceuticals" variant="banner" />
+        </div>
 
         {/* Loading */}
         {loading && (

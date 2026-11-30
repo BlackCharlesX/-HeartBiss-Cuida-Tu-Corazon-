@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { FaArrowLeft, FaHeart, FaRegHeart, FaCalendarAlt, FaTag } from 'react-icons/fa'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
+import GoogleAdBanner from '../components/common/GoogleAdBanner'
 
 export default function ArticleDetail() {
   const { slug } = useParams()
@@ -133,6 +134,11 @@ export default function ArticleDetail() {
         style={{ fontSize: '1rem', color: 'var(--color-surface-700)', lineHeight: 1.8 }}
         dangerouslySetInnerHTML={{ __html: article.content.replace(/\n/g, '<br/>') }}
       />
+
+      {/* Google Ads Banner (In-Article) */}
+      <div style={{ margin: '2rem 0' }}>
+        <GoogleAdBanner placement="articles" variant="in-article" />
+      </div>
 
       {tags.length > 0 && (
         <div style={{ marginTop: '3rem', paddingTop: '1.5rem', borderTop: '1px solid var(--color-surface-200)', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>

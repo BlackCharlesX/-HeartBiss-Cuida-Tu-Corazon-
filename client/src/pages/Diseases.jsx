@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { FaSearch, FaFilter, FaChevronRight, FaHospital } from 'react-icons/fa'
 import api from '../services/api'
+import GoogleAdBanner from '../components/common/GoogleAdBanner'
 
 const CATEGORIES = [
   { key: '', label: 'Todas' },
@@ -100,6 +101,11 @@ export default function Diseases() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Google Ads Banner (Enfermedades) */}
+      <div style={{ marginBottom: '1.75rem' }}>
+        <GoogleAdBanner placement="diseases" variant="banner" />
       </div>
 
       {/* Diseases Grid */}

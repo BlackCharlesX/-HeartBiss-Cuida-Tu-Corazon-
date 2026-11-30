@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import ModuleVisibility, { DEFAULT_MODULES, ensureDefaultModules } from '../models/ModuleVisibility.js'
 import PlatformTheme, { DEFAULT_THEMES, ensureDefaultThemes } from '../models/PlatformTheme.js'
+import AdsConfig, { DEFAULT_ADS_CONFIG, ensureDefaultAdsConfig } from '../models/AdsConfig.js'
 
 const router = Router()
 
@@ -68,6 +69,19 @@ router.get('/themes', async (_req, res) => {
     res.json({ themes: rows })
   } catch (err) {
     res.json({ themes: DEFAULT_THEMES })
+  }
+})
+
+// GET /api/settings/ads — public endpoint to get Google Ads & AdMob config
+router.get('/ads', async (_req, res) => {
+  try {
+    let config = await AdsConfig.findOne({ order: [['id', 'ASC']] })
+    if (!config) {
+      config = await ensureDefaultAdsConfig()
+    }
+    res.json({ ads: config || DEFAULT_ADS_CONFIG })
+  } catch (err) {
+    res.json({ ads: DEFAULT_ADS_CONFIG })
   }
 })
 

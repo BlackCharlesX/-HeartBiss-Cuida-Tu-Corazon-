@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FaNewspaper, FaThumbtack } from 'react-icons/fa'
 import api, { getApiBaseUrl } from '../services/api'
+import GoogleAdBanner from '../components/common/GoogleAdBanner'
 
 const API_BASE = getApiBaseUrl()
 const imgSrc = (p) => !p ? null : p.startsWith('http') ? p : `${API_BASE}/${p}`
@@ -184,6 +185,11 @@ export default function News() {
         }}>
           {loading ? 'Cargando...' : `${total} noticia${total !== 1 ? 's' : ''} publicada${total !== 1 ? 's' : ''}`}
         </p>
+
+        {/* Google Ads Banner (Noticias) */}
+        <div style={{ marginBottom: '2rem' }}>
+          <GoogleAdBanner placement="news" variant="banner" />
+        </div>
 
         {/* Loading / Empty / Grid */}
         {loading ? (

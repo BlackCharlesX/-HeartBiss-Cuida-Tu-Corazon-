@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { FaArrowLeft, FaExternalLinkAlt, FaCheckCircle, FaExclamationTriangle, FaHeartbeat, FaBandAid, FaShieldAlt, FaYoutube, FaBookOpen, FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { useTheme } from '../context/ThemeContext'
 import api from '../services/api'
+import GoogleAdBanner from '../components/common/GoogleAdBanner'
 
 const parseFormattedText = (text) => {
   if (!text) return '';
@@ -613,6 +614,11 @@ export default function DiseaseDetail() {
               )}
             </div>
           )}
+
+          {/* Google Ads Banner (In-Article Enfermedad) */}
+          <div style={{ marginTop: '2rem' }}>
+            <GoogleAdBanner placement="diseases" variant="in-article" />
+          </div>
         </main>
 
       </div>

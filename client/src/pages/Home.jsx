@@ -12,6 +12,7 @@ import logoOrionLight from '../assets/logo-orion-light.png'
 import logoOrionDark from '../assets/logo-orion-dark.png'
 import logoYakusaLight from '../assets/logo-yakusa-light.png'
 import logoYakusaDark from '../assets/logo-yakusa-dark.png'
+import GoogleAdBanner from '../components/common/GoogleAdBanner'
 
 
 
@@ -878,6 +879,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Google Ads Banner (Home) */}
+      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '2rem 1.5rem 0' }}>
+        <GoogleAdBanner placement="home" variant="banner" />
+      </div>
 
       {/* Features */}
       {activeFeatures.length > 0 && (

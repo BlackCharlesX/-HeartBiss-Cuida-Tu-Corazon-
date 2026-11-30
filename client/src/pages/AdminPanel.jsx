@@ -14,11 +14,12 @@ import {
   FaSlidersH, FaToggleOn, FaToggleOff, FaHandsHelping, FaCalculator,
   FaCalendarCheck, FaChartLine, FaComments, FaFileMedical, FaQuestionCircle,
   FaCheckCircle, FaTimesCircle, FaUndo, FaShieldAlt, FaLayerGroup,
-  FaPalette, FaLock,
+  FaPalette, FaLock, FaBullhorn, FaGlobe, FaInfoCircle,
 } from 'react-icons/fa'
 import { HiMenu } from 'react-icons/hi'
 import { useModules } from '../context/ModuleContext'
 import TamaulipasMap from '../components/admin/TamaulipasMap'
+import GoogleAdBanner, { DEFAULT_ADS_CONFIG, invalidateAdsConfigCache } from '../components/common/GoogleAdBanner'
 
 // ═══════════════════════════════════════════════════════
 // STYLE CONSTANTS
@@ -39,6 +40,7 @@ const NAV = [
   { key: 'map',            icon: FaMapMarkedAlt,  label: 'Mapa Epidemiológico' },
   { key: 'modules',        icon: FaSlidersH,      label: 'Control de Módulos' },
   { key: 'themes',         icon: FaPalette,       label: 'Apartado de Temas' },
+  { key: 'ads',            icon: FaBullhorn,      label: 'Google Ads' },
   { key: 'app',            icon: FaAndroid,       label: 'App Móvil (APK)' },
   { key: 'users',          icon: FaUsers,         label: 'Usuarios' },
   { key: 'diseases',       icon: FaHeartbeat,     label: 'Enfermedades' },
@@ -209,6 +211,7 @@ export default function AdminPanel() {
           {section === 'map' && <TamaulipasMap dark={dark} />}
           {section === 'modules' && <ModulesSection dark={dark} />}
           {section === 'themes' && <ThemesSection dark={dark} />}
+          {section === 'ads' && <GoogleAdsSection dark={dark} />}
           {section === 'app' && <AppReleaseManager dark={dark} isDashboardWidget={false} />}
           {section === 'users' && <UsersSection dark={dark} />}
           {section === 'diseases' && <CrudSection dark={dark} entity="diseases" title="Enfermedades" />}
@@ -4119,5 +4122,491 @@ function ThemesSection({ dark }) {
         />
       )}
     </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════
+// GOOGLE ADS CONFIGURATION SECTION (ADSENSE + ADMOB)
+// ═══════════════════════════════════════════════════════
+
+const AD_PLACEMENT_OPTIONS = [
+  {
+    key: 'home',
+    label: 'Página de Inicio',
+    desc: 'Banner horizontal entre las estadísticas ECNT y los accesos rápidos.',
+  },
+  {
+    key: 'news',
+    label: 'Noticias y Avisos',
+    desc: 'Banner debajo del conteo de noticias y antes de la cuadrícula de notas.',
+  },
+  {
+    key: 'diseases',
+    label: 'Catálogo y Fichas de Enfermedades',
+    desc: 'Banner en el catálogo de ECNT y bloque in-article al final de cada ficha médica.',
+  },
+  {
+    key: 'programs',
+    label: 'Programas Sociales',
+    desc: 'Banner informativo entre los filtros de búsqueda y la lista de programas.',
+  },
+  {
+    key: 'nutraceuticals',
+    label: 'Hecho en Tamaulipas (Nutracéuticos)',
+    desc: 'Banner superior en el catálogo estatal y bloque in-article en el detalle del producto.',
+  },
+  {
+    key: 'articles',
+    label: 'Lectura de Artículos y Noticias',
+    desc: 'Bloque in-article al concluir la lectura completa de noticias o artículos.',
+  },
+]
+
+function GoogleAdsSection({ dark }) {
+  const [form, setForm] = useState({ ...DEFAULT_ADS_CONFIG })
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [statusMsg, setStatusMsg] = useState(null)
+
+  useEffect(() => {
+    let mounted = true
+    api.get('/admin/ads')
+      .then(res => {
+        if (!mounted) return
+        const ads = res.data?.ads
+        if (ads) {
+          setForm({
+            ...DEFAULT_ADS_CONFIG,
+            ...ads,
+            placements: {
+              ...DEFAULT_ADS_CONFIG.placements,
+              ...(ads.placements || {}),
+            },
+          })
+        }
+      })
+      .catch(err => {
+        if (!mounted) return
+        setStatusMsg({
+          type: 'error',
+          text: err.response?.data?.error || 'No se pudo cargar la configuración de Google Ads.',
+        })
+      })
+      .finally(() => {
+        if (mounted) setLoading(false)
+      })
+    return () => { mounted = false }
+  }, [])
+
+  const showNotice = (type, text) => {
+    setStatusMsg({ type, text })
+    setTimeout(() => setStatusMsg(null), 5000)
+  }
+
+  const handleTogglePlacement = (key) => {
+    setForm(prev => ({
+      ...prev,
+      placements: {
+        ...prev.placements,
+        [key]: prev.placements?.[key] === false,
+      },
+    }))
+  }
+
+  const handleSave = async (e) => {
+    if (e) e.preventDefault()
+    setSaving(true)
+    try {
+      const res = await api.put('/admin/ads', form)
+      const saved = res.data?.ads || form
+      setForm({
+        ...DEFAULT_ADS_CONFIG,
+        ...saved,
+        placements: {
+          ...DEFAULT_ADS_CONFIG.placements,
+          ...(saved.placements || {}),
+        },
+      })
+      invalidateAdsConfigCache(saved)
+      showNotice('success', res.data?.message || 'Configuración de Google Ads guardada correctamente.')
+    } catch (err) {
+      showNotice('error', err.response?.data?.error || 'Error al guardar la configuración de Google Ads.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div style={{ padding: '2rem', color: dark ? '#c5bfae' : '#5c5248', fontSize: '0.9rem' }}>
+        Cargando configuración de Google Ads...
+      </div>
+    )
+  }
+
+  const toggleBtnStyle = (active, color = '#10b981') => ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.45rem',
+    background: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+    color: active ? color : (dark ? '#7e7a8c' : '#a89580'),
+    fontSize: '0.82rem',
+    fontWeight: '700',
+    padding: 0,
+  })
+
+  return (
+    <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', maxWidth: '1080px' }}>
+      {/* Header Card */}
+      <div style={{
+        ...cardStyle(dark),
+        padding: '1.5rem',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '1rem',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+          <div style={{
+            width: '44px',
+            height: '44px',
+            borderRadius: '12px',
+            background: dark ? 'rgba(200, 153, 83, 0.16)' : 'rgba(122, 67, 58, 0.1)',
+            color: dark ? '#C89953' : '#7A433A',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <FaBullhorn size={20} />
+          </div>
+          <div>
+            <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: dark ? '#fff' : '#1a1715' }}>
+              Google Ads (AdSense Web & AdMob Android)
+            </h2>
+            <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: dark ? '#9ea4b0' : '#7d6e5e' }}>
+              Administra tus IDs de monetización, modo vista previa y las secciones públicas donde se muestran anuncios.
+            </p>
+          </div>
+        </div>
+
+        <Btn type="submit" disabled={saving}>
+          <FaSave size={13} />
+          {saving ? 'Guardando...' : 'Guardar Configuración'}
+        </Btn>
+      </div>
+
+      {/* Feedback Banner */}
+      {statusMsg && (
+        <div style={{
+          padding: '0.85rem 1.15rem',
+          borderRadius: '12px',
+          background: statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)',
+          border: `1px solid ${statusMsg.type === 'success' ? '#10b981' : '#ef4444'}`,
+          color: statusMsg.type === 'success' ? (dark ? '#6ee7b7' : '#047857') : (dark ? '#fca5a5' : '#b91c1c'),
+          fontSize: '0.85rem',
+          fontWeight: '700',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.5rem',
+        }}>
+          <FaCheckCircle size={15} />
+          <span>{statusMsg.text}</span>
+        </div>
+      )}
+
+      {/* Global Switches */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '1rem' }}>
+        <div style={{ ...cardStyle(dark), padding: '1.25rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '800', color: dark ? '#fff' : '#1a1715' }}>
+                Estado Global de Anuncios
+              </h3>
+              <p style={{ margin: '0.3rem 0 0', fontSize: '0.78rem', color: dark ? '#9ea4b0' : '#7d6e5e', lineHeight: 1.45 }}>
+                Enciende o apaga todos los bloques publicitarios de la plataforma al instante.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setForm(prev => ({ ...prev, isEnabled: !prev.isEnabled }))}
+              style={toggleBtnStyle(form.isEnabled)}
+            >
+              {form.isEnabled ? <FaToggleOn size={32} /> : <FaToggleOff size={32} />}
+              <span>{form.isEnabled ? 'Activo' : 'Apagado'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div style={{ ...cardStyle(dark), padding: '1.25rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '800', color: dark ? '#fff' : '#1a1715' }}>
+                Modo Vista Previa / Prueba
+              </h3>
+              <p style={{ margin: '0.3rem 0 0', fontSize: '0.78rem', color: dark ? '#9ea4b0' : '#7d6e5e', lineHeight: 1.45 }}>
+                Mientras no tengas un ID real de AdSense/AdMob, muestra un banner demostrativo visual en las ubicaciones activas.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setForm(prev => ({ ...prev, previewMode: !prev.previewMode }))}
+              style={toggleBtnStyle(form.previewMode, '#C89953')}
+            >
+              {form.previewMode ? <FaToggleOn size={32} /> : <FaToggleOff size={32} />}
+              <span>{form.previewMode ? 'Vista Previa' : 'Producción'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* AdSense Web + AdMob Android Config */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '1rem' }}>
+        {/* AdSense Web */}
+        <div style={{ ...cardStyle(dark), padding: '1.35rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '1rem' }}>
+            <FaGlobe size={16} color="#0284c7" />
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: dark ? '#fff' : '#1a1715' }}>
+              Google AdSense (Web)
+            </h3>
+          </div>
+
+          <FormField label="Publisher ID / Client ID (ca-pub-...)" dark={dark}>
+            <input
+              type="text"
+              placeholder="Ej. ca-pub-1234567890123456"
+              value={form.adsenseClientId}
+              onChange={e => setForm(prev => ({ ...prev, adsenseClientId: e.target.value }))}
+              style={inputStyle(dark)}
+            />
+          </FormField>
+
+          <FormField label="Ad Slot ID Predeterminado (opcional)" dark={dark}>
+            <input
+              type="text"
+              placeholder="Ej. 1234567890"
+              value={form.adsenseSlotId}
+              onChange={e => setForm(prev => ({ ...prev, adsenseSlotId: e.target.value }))}
+              style={inputStyle(dark)}
+            />
+          </FormField>
+
+          <p style={{ margin: 0, fontSize: '0.75rem', color: dark ? '#9ea4b0' : '#7d6e5e', lineHeight: 1.5 }}>
+            Cuando desactives el Modo Vista Previa y guardes un <code style={{ fontWeight: '700' }}>ca-pub-...</code> válido, la web cargará automáticamente el script oficial <code style={{ fontWeight: '700' }}>adsbygoogle.js</code>.
+          </p>
+        </div>
+
+        {/* AdMob Android */}
+        <div style={{ ...cardStyle(dark), padding: '1.35rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+              <FaAndroid size={17} color="#16a34a" />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: dark ? '#fff' : '#1a1715' }}>
+                Google AdMob (App Android APK)
+              </h3>
+            </div>
+          </div>
+
+          <FormField label="AdMob App ID (ca-app-pub-...~...)" dark={dark}>
+            <input
+              type="text"
+              placeholder="Ej. ca-app-pub-1234567890123456~9876543210"
+              value={form.admobAppId}
+              onChange={e => setForm(prev => ({ ...prev, admobAppId: e.target.value }))}
+              style={inputStyle(dark)}
+            />
+          </FormField>
+
+          <FormField label="AdMob Banner Ad Unit ID (ca-app-pub-.../...)" dark={dark}>
+            <input
+              type="text"
+              placeholder="Ej. ca-app-pub-1234567890123456/1122334455"
+              value={form.admobBannerId}
+              onChange={e => setForm(prev => ({ ...prev, admobBannerId: e.target.value }))}
+              style={inputStyle(dark)}
+            />
+          </FormField>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0.75rem',
+            borderRadius: '10px',
+            background: dark ? '#38211D' : '#faf8f5',
+            border: `1px solid ${dark ? '#4A2D28' : '#e8ddd0'}`,
+            gap: '0.75rem',
+          }}>
+            <div>
+              <div style={{ fontSize: '0.8rem', fontWeight: '700', color: dark ? '#fff' : '#1a1715' }}>
+                Modo de Prueba Oficial Android
+              </div>
+              <div style={{ fontSize: '0.72rem', color: dark ? '#9ea4b0' : '#7d6e5e' }}>
+                Usa el Banner ID oficial de pruebas Google (<code>ca-app-pub-3940256099942544/6300978111</code>).
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setForm(prev => ({ ...prev, admobTestMode: !prev.admobTestMode }))}
+              style={toggleBtnStyle(form.admobTestMode)}
+            >
+              {form.admobTestMode ? <FaToggleOn size={28} /> : <FaToggleOff size={28} />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Placement Controls */}
+      <div style={{ ...cardStyle(dark), padding: '1.35rem' }}>
+        <div style={{ marginBottom: '1rem' }}>
+          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: dark ? '#fff' : '#1a1715' }}>
+            Ubicaciones Publicitarias Activas
+          </h3>
+          <p style={{ margin: '0.25rem 0 0', fontSize: '0.78rem', color: dark ? '#9ea4b0' : '#7d6e5e' }}>
+            Controla en qué secciones públicas y de lectura aparecerán anuncios. Las vistas médicas privadas (Mi Salud, Panel Médico y Panel Admin) están libres de publicidad.
+          </p>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '0.75rem' }}>
+          {AD_PLACEMENT_OPTIONS.map(opt => {
+            const active = form.placements?.[opt.key] !== false
+            return (
+              <div
+                key={opt.key}
+                onClick={() => handleTogglePlacement(opt.key)}
+                style={{
+                  padding: '0.9rem 1rem',
+                  borderRadius: '12px',
+                  cursor: 'pointer',
+                  background: dark ? '#38211D' : '#faf8f5',
+                  border: `1.5px solid ${active ? (dark ? 'rgba(200, 153, 83, 0.45)' : 'rgba(122, 67, 58, 0.3)') : (dark ? '#4A2D28' : '#e8ddd0')}`,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '0.86rem', fontWeight: '800', color: dark ? '#fff' : '#1a1715' }}>
+                    {opt.label}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: dark ? '#9ea4b0' : '#7d6e5e', marginTop: '0.2rem', lineHeight: 1.4 }}>
+                    {opt.desc}
+                  </div>
+                </div>
+                <div style={{ color: active ? '#10b981' : (dark ? '#7e7a8c' : '#a89580'), flexShrink: 0 }}>
+                  {active ? <FaToggleOn size={28} /> : <FaToggleOff size={28} />}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Preview Customization & Live Render */}
+      <div style={{ ...cardStyle(dark), padding: '1.35rem' }}>
+        <div style={{ marginBottom: '1rem' }}>
+          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: dark ? '#fff' : '#1a1715' }}>
+            Personalización del Banner de Vista Previa / Campaña Interna
+          </h3>
+          <p style={{ margin: '0.25rem 0 0', fontSize: '0.78rem', color: dark ? '#9ea4b0' : '#7d6e5e' }}>
+            Personaliza el mensaje mostrado mientras el Modo Vista Previa esté activo o mientras Google aprueba tus unidades.
+          </p>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.85rem' }}>
+          <FormField label="Título del Anuncio de Muestra" dark={dark}>
+            <input
+              type="text"
+              value={form.previewHeadline}
+              onChange={e => setForm(prev => ({ ...prev, previewHeadline: e.target.value }))}
+              style={inputStyle(dark)}
+            />
+          </FormField>
+          <FormField label="Texto del Botón (CTA)" dark={dark}>
+            <input
+              type="text"
+              value={form.previewCtaText}
+              onChange={e => setForm(prev => ({ ...prev, previewCtaText: e.target.value }))}
+              style={inputStyle(dark)}
+            />
+          </FormField>
+          <FormField label="Ruta o URL de Destino (CTA)" dark={dark}>
+            <input
+              type="text"
+              placeholder="/enfermedades o https://..."
+              value={form.previewCtaUrl}
+              onChange={e => setForm(prev => ({ ...prev, previewCtaUrl: e.target.value }))}
+              style={inputStyle(dark)}
+            />
+          </FormField>
+        </div>
+
+        <FormField label="Descripción del Anuncio de Muestra" dark={dark}>
+          <textarea
+            rows={2}
+            value={form.previewDescription}
+            onChange={e => setForm(prev => ({ ...prev, previewDescription: e.target.value }))}
+            style={{ ...inputStyle(dark), resize: 'vertical' }}
+          />
+        </FormField>
+
+        <div style={{ marginTop: '1rem' }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.45rem',
+            fontSize: '0.78rem',
+            fontWeight: '800',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+            color: dark ? '#C89953' : '#7A433A',
+            marginBottom: '0.65rem',
+          }}>
+            <FaEye size={13} /> Vista Previa en Vivo
+          </div>
+          <GoogleAdBanner
+            placement="home"
+            variant="banner"
+            forcePreview={true}
+            previewConfigOverride={form}
+          />
+        </div>
+      </div>
+
+      {/* Step by step guide */}
+      <div style={{
+        ...cardStyle(dark),
+        padding: '1.35rem',
+        background: dark ? 'rgba(200, 153, 83, 0.08)' : 'rgba(200, 153, 83, 0.08)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+          <FaInfoCircle size={15} color={dark ? '#C89953' : '#7A433A'} />
+          <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '800', color: dark ? '#F5ECE1' : '#3A241F' }}>
+            Guía Rápida para Activar Anuncios Reales
+          </h3>
+        </div>
+        <ol style={{
+          margin: 0,
+          paddingLeft: '1.25rem',
+          fontSize: '0.8rem',
+          color: dark ? '#D9C8B8' : '#5c5248',
+          lineHeight: 1.7,
+        }}>
+          <li>
+            <strong>Web (Google AdSense):</strong> Registra tu dominio en Google AdSense, crea una unidad de anuncio responsivo y copia tu <code>ca-pub-...</code> y tu <code>Ad Slot ID</code> en los campos de arriba.
+          </li>
+          <li>
+            <strong>App Móvil Android (Google AdMob):</strong> Crea tu app en Google AdMob, registra un bloque tipo Banner, pega aquí tu <code>AdMob App ID</code> y <code>Banner Unit ID</code>, e instala el plugin <code>@capacitor-community/admob</code> en el proyecto Android antes de compilar el APK de producción.
+          </li>
+          <li>
+            <strong>Publicar en Producción:</strong> Desactiva el <em>Modo Vista Previa / Prueba</em> y haz clic en <strong>Guardar Configuración</strong>.
+          </li>
+        </ol>
+      </div>
+    </form>
   )
 }

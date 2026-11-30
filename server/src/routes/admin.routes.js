@@ -17,6 +17,7 @@ import DiseaseVariant from '../models/DiseaseVariant.js'
 import AppRelease from '../models/AppRelease.js'
 import ModuleVisibility, { DEFAULT_MODULES, ensureDefaultModules } from '../models/ModuleVisibility.js'
 import PlatformTheme, { DEFAULT_THEMES, ensureDefaultThemes } from '../models/PlatformTheme.js'
+import AdsConfig, { DEFAULT_ADS_CONFIG, ensureDefaultAdsConfig } from '../models/AdsConfig.js'
 import { sendMulticastNotification } from '../services/pushNotification.service.js'
 
 import multer from 'multer'
@@ -1550,6 +1551,86 @@ router.post('/themes/reset', async (_req, res, next) => {
     res.json({
       message: 'Temas predeterminados restaurados correctamente',
       themes,
+    })
+  } catch (err) {
+    next(err)
+  }
+})
+
+// ══════════════════════════════════════════════════════
+// GOOGLE ADS CONFIGURATION (ADSENSE WEB & ADMOB ANDROID)
+// ══════════════════════════════════════════════════════
+
+// Get Google Ads configuration
+router.get('/ads', async (_req, res, next) => {
+  try {
+    let config = await AdsConfig.findOne({ order: [['id', 'ASC']] })
+    if (!config) {
+      config = await ensureDefaultAdsConfig()
+    }
+    res.json({ ads: config || DEFAULT_ADS_CONFIG })
+  } catch (err) {
+    next(err)
+  }
+})
+
+// Update Google Ads configuration
+router.put('/ads', async (req, res, next) => {
+  try {
+    let config = await AdsConfig.findOne({ order: [['id', 'ASC']] })
+    if (!config) {
+      config = await AdsConfig.create({ ...DEFAULT_ADS_CONFIG })
+    }
+
+    const {
+      isEnabled,
+      previewMode,
+      adsenseClientId,
+      adsenseSlotId,
+      admobAppId,
+      admobBannerId,
+      admobTestMode,
+      placements,
+      previewHeadline,
+      previewDescription,
+      previewCtaText,
+      previewCtaUrl,
+    } = req.body
+
+    if (typeof isEnabled === 'boolean') config.isEnabled = isEnabled
+    if (typeof previewMode === 'boolean') config.previewMode = previewMode
+    if (typeof adsenseClientId === 'string') config.adsenseClientId = adsenseClientId.trim()
+    if (typeof adsenseSlotId === 'string') config.adsenseSlotId = adsenseSlotId.trim()
+    if (typeof admobAppId === 'string') config.admobAppId = admobAppId.trim()
+    if (typeof admobBannerId === 'string') config.admobBannerId = admobBannerId.trim()
+    if (typeof admobTestMode === 'boolean') config.admobTestMode = admobTestMode
+
+    if (placements && typeof placements === 'object' && !Array.isArray(placements)) {
+      config.placements = {
+        ...DEFAULT_ADS_CONFIG.placements,
+        ...(config.placements || {}),
+        ...placements,
+      }
+    }
+
+    if (typeof previewHeadline === 'string' && previewHeadline.trim()) {
+      config.previewHeadline = previewHeadline.trim().slice(0, 180)
+    }
+    if (typeof previewDescription === 'string' && previewDescription.trim()) {
+      config.previewDescription = previewDescription.trim().slice(0, 320)
+    }
+    if (typeof previewCtaText === 'string' && previewCtaText.trim()) {
+      config.previewCtaText = previewCtaText.trim().slice(0, 80)
+    }
+    if (typeof previewCtaUrl === 'string' && previewCtaUrl.trim()) {
+      config.previewCtaUrl = previewCtaUrl.trim().slice(0, 300)
+    }
+
+    await config.save()
+
+    res.json({
+      message: 'Configuración de Google Ads actualizada correctamente',
+      ads: config,
     })
   } catch (err) {
     next(err)
