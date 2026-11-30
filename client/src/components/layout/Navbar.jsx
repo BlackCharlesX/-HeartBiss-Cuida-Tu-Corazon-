@@ -239,6 +239,7 @@ export default function Navbar() {
   const getTodayDoses = () => {
     const list = []
     medications.forEach(med => {
+      if (med.alarmEnabled === false || med.isRecurring === false) return
       if (!med.schedules || !Array.isArray(med.schedules)) return
       med.schedules.forEach(time => {
         const key = `${med.id}_${time}`

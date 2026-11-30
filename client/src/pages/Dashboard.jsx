@@ -1714,196 +1714,240 @@ export default function Dashboard() {
         <SupplementsPanel selectedFamilyId={selectedFamilyId} />
       </div>
 
-      {/* Add Record Modal */}
+      {/* Add Record Modal (Scrollable con Footer fijo para móviles/Android con texto grande) */}
       {showModal && (
         <div style={{
-          position: 'fixed', inset: 0, zIndex: 100,
-          background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)',
+          position: 'fixed', inset: 0, zIndex: 9999,
+          background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '1rem',
+          padding: '0.75rem',
         }}>
           <div className="animate-fade-in-up" style={{
-            width: '100%', maxWidth: '440px',
-            padding: '2rem',
+            width: '100%', maxWidth: '460px',
+            maxHeight: '88vh',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
             borderRadius: 'var(--radius-2xl)',
-            background: 'white',
+            background: 'var(--color-surface-50, #ffffff)',
             boxShadow: 'var(--shadow-elevated)',
+            border: '1px solid var(--color-surface-200)',
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--color-surface-900)' }}>
+            {/* Fixed Header */}
+            <div style={{
+              flexShrink: 0,
+              padding: '1.1rem 1.5rem',
+              borderBottom: '1px solid var(--color-surface-200)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--color-surface-900)', margin: 0 }}>
                 {editRecord ? 'Editar Registro' : 'Nuevo Registro de Salud'}
               </h3>
               <button
+                type="button"
                 onClick={() => { setShowModal(false); setEditRecord(null); setFormData({ type: 'weight', value: '', value2: '', heightCm: '', notes: '', recordedAt: toLocalDatetimeInput() }) }}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-surface-400)', fontSize: '1.25rem' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-surface-400)', fontSize: '1.25rem', padding: '0.25rem' }}
               >
                 <FaTimes />
               </button>
             </div>
 
-            <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {/* Type selector */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.5rem' }}>
-                  Tipo de medición
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.5rem' }}>
-                  {TYPES.map(t => (
-                    <button
-                      key={t.key}
-                      type="button"
-                      onClick={() => {
-                        const hcm = t.key === 'weight' ? (formData.heightCm || savedHeight) : formData.heightCm
-                        setFormData(f => ({ ...f, type: t.key, heightCm: hcm }))
-                      }}
-                      style={{
-                        padding: '0.6rem',
-                        borderRadius: 'var(--radius-lg)',
-                        border: `2px solid ${formData.type === t.key ? t.color : 'var(--color-surface-200)'}`,
-                        background: formData.type === t.key ? `${t.color}10` : 'white',
-                        cursor: 'pointer',
-                        display: 'flex', alignItems: 'center', gap: '0.4rem',
-                        fontSize: '0.8rem', fontWeight: '600',
-                        color: formData.type === t.key ? t.color : 'var(--color-surface-500)',
-                        transition: 'all 0.2s',
-                      }}
-                    >
-                      <t.icon size={14} /> {t.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Value */}
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <div style={{ flex: 1 }}>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
-                    {formData.type === 'bloodPressure' ? 'Sistólica' : 'Valor'}
+            <form
+              onSubmit={handleSave}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+                minHeight: 0,
+                overflow: 'hidden',
+              }}
+            >
+              {/* Scrollable Body */}
+              <div style={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch',
+                padding: '1.25rem 1.5rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1rem',
+              }}>
+                {/* Type selector */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.5rem' }}>
+                    Tipo de medición
                   </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    required
-                    placeholder={formData.type === 'bloodPressure' ? '120' : 'Ej: 72.5'}
-                    value={formData.value}
-                    onChange={e => setFormData(f => ({ ...f, value: e.target.value }))}
-                    style={{
-                      width: '100%', padding: '0.75rem 1rem',
-                      borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
-                      fontSize: '0.9rem', outline: 'none',
-                    }}
-                  />
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '0.5rem' }}>
+                    {TYPES.map(t => (
+                      <button
+                        key={t.key}
+                        type="button"
+                        onClick={() => {
+                          const hcm = t.key === 'weight' ? (formData.heightCm || savedHeight) : formData.heightCm
+                          setFormData(f => ({ ...f, type: t.key, heightCm: hcm }))
+                        }}
+                        style={{
+                          padding: '0.6rem',
+                          borderRadius: 'var(--radius-lg)',
+                          border: `2px solid ${formData.type === t.key ? t.color : 'var(--color-surface-200)'}`,
+                          background: formData.type === t.key ? `${t.color}14` : 'var(--color-surface-50, white)',
+                          cursor: 'pointer',
+                          display: 'flex', alignItems: 'center', gap: '0.4rem',
+                          fontSize: '0.8rem', fontWeight: '600',
+                          color: formData.type === t.key ? t.color : 'var(--color-surface-600)',
+                          transition: 'all 0.2s',
+                          textAlign: 'left',
+                        }}
+                      >
+                        <t.icon size={14} style={{ flexShrink: 0 }} />
+                        <span>{t.label}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                {formData.type === 'bloodPressure' && (
-                  <div style={{ flex: 1 }}>
+
+                {/* Value */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+                  <div style={{ flex: '1 1 130px' }}>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
-                      Diastólica
+                      {formData.type === 'bloodPressure' ? 'Sistólica' : 'Valor'}
                     </label>
                     <input
                       type="number"
                       step="0.1"
                       required
-                      placeholder="80"
-                      value={formData.value2}
-                      onChange={e => setFormData(f => ({ ...f, value2: e.target.value }))}
+                      placeholder={formData.type === 'bloodPressure' ? '120' : 'Ej: 72.5'}
+                      value={formData.value}
+                      onChange={e => setFormData(f => ({ ...f, value: e.target.value }))}
                       style={{
                         width: '100%', padding: '0.75rem 1rem',
                         borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
-                        fontSize: '0.9rem', outline: 'none',
+                        fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box',
                       }}
                     />
                   </div>
-                )}
-                {formData.type === 'weight' && (
-                  <div style={{ flex: 1 }}>
-                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
-                      Altura (cm)
-                    </label>
-                    <input
-                      type="number"
-                      step="1"
-                      min="50"
-                      max="250"
-                      placeholder="Ej: 170"
-                      value={formData.heightCm}
-                      onChange={e => setFormData(f => ({ ...f, heightCm: e.target.value }))}
-                      style={{
-                        width: '100%', padding: '0.75rem 1rem',
-                        borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
-                        fontSize: '0.9rem', outline: 'none',
-                      }}
-                    />
-                    {savedHeight && formData.heightCm === savedHeight && (
-                      <p style={{ fontSize: '0.72rem', color: 'var(--color-surface-400)', marginTop: '0.25rem' }}>
-                        Guardada: {savedHeight} cm — modifica solo si cambió
-                      </p>
-                    )}
-                  </div>
-                )}
+                  {formData.type === 'bloodPressure' && (
+                    <div style={{ flex: '1 1 130px' }}>
+                      <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
+                        Diastólica
+                      </label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        required
+                        placeholder="80"
+                        value={formData.value2}
+                        onChange={e => setFormData(f => ({ ...f, value2: e.target.value }))}
+                        style={{
+                          width: '100%', padding: '0.75rem 1rem',
+                          borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
+                          fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box',
+                        }}
+                      />
+                    </div>
+                  )}
+                  {formData.type === 'weight' && (
+                    <div style={{ flex: '1 1 130px' }}>
+                      <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
+                        Altura (cm)
+                      </label>
+                      <input
+                        type="number"
+                        step="1"
+                        min="50"
+                        max="250"
+                        placeholder="Ej: 170"
+                        value={formData.heightCm}
+                        onChange={e => setFormData(f => ({ ...f, heightCm: e.target.value }))}
+                        style={{
+                          width: '100%', padding: '0.75rem 1rem',
+                          borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
+                          fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box',
+                        }}
+                      />
+                      {savedHeight && formData.heightCm === savedHeight && (
+                        <p style={{ fontSize: '0.72rem', color: 'var(--color-surface-400)', marginTop: '0.25rem' }}>
+                          Guardada: {savedHeight} cm — modifica solo si cambió
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Date */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
+                    Fecha y hora
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={formData.recordedAt}
+                    onChange={e => setFormData(f => ({ ...f, recordedAt: e.target.value }))}
+                    style={{
+                      width: '100%', padding: '0.75rem 1rem',
+                      borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
+                      fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+
+                {/* Notes */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
+                    Notas (opcional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Ej: Después de comer, en ayunas..."
+                    value={formData.notes}
+                    onChange={e => setFormData(f => ({ ...f, notes: e.target.value }))}
+                    style={{
+                      width: '100%', padding: '0.75rem 1rem',
+                      borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
+                      fontSize: '0.9rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
               </div>
 
-              {/* Date */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
-                  Fecha y hora
-                </label>
-                <input
-                  type="datetime-local"
-                  value={formData.recordedAt}
-                  onChange={e => setFormData(f => ({ ...f, recordedAt: e.target.value }))}
+              {/* Sticky Footer — Botón Guardar siempre visible */}
+              <div style={{
+                flexShrink: 0,
+                padding: '0.9rem 1.5rem',
+                borderTop: '1px solid var(--color-surface-200)',
+                background: 'var(--color-surface-50, #ffffff)',
+              }}>
+                <button
+                  type="submit"
+                  disabled={saving}
                   style={{
-                    width: '100%', padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
-                    fontSize: '0.9rem', outline: 'none',
+                    width: '100%',
+                    padding: '0.85rem 1rem',
+                    borderRadius: 'var(--radius-lg)',
+                    border: 'none',
+                    background: saving ? 'var(--color-surface-300)' : 'linear-gradient(135deg, var(--color-primary-500), var(--color-primary-700))',
+                    color: 'white',
+                    fontSize: '0.95rem',
+                    fontWeight: '700',
+                    cursor: saving ? 'not-allowed' : 'pointer',
+                    boxShadow: '0 4px 12px rgba(122,67,58,0.2)',
+                    transition: 'all 0.2s',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
                   }}
-                />
+                >
+                  {saving ? (
+                    <>
+                      <div className="spinner" style={{ width: '18px', height: '18px' }} />
+                      Guardando...
+                    </>
+                  ) : (
+                    editRecord ? 'Actualizar Registro' : 'Guardar Registro'
+                  )}
+                </button>
               </div>
-
-              {/* Notes */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: 'var(--color-surface-700)', marginBottom: '0.4rem' }}>
-                  Notas (opcional)
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Ej: Después de comer, en ayunas..."
-                  value={formData.notes}
-                  onChange={e => setFormData(f => ({ ...f, notes: e.target.value }))}
-                  style={{
-                    width: '100%', padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface-200)',
-                    fontSize: '0.9rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit',
-                  }}
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={saving}
-                style={{
-                  marginTop: '0.25rem',
-                  padding: '0.875rem',
-                  borderRadius: 'var(--radius-lg)',
-                  border: 'none',
-                  background: saving ? 'var(--color-surface-300)' : 'linear-gradient(135deg, var(--color-primary-500), var(--color-primary-700))',
-                  color: 'white',
-                  fontSize: '0.95rem',
-                  fontWeight: '700',
-                  cursor: saving ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 4px 12px rgba(122,67,58,0.2)',
-                  transition: 'all 0.2s',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                }}
-              >
-                {saving ? (
-                  <>
-                    <div className="spinner" style={{ width: '18px', height: '18px' }} />
-                    Guardando...
-                  </>
-                ) : (
-                  'Guardar Registro'
-                )}
-              </button>
             </form>
           </div>
         </div>

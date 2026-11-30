@@ -5,6 +5,132 @@ import api from './api'
 
 class NotificationService {
   isNative = Capacitor.isNativePlatform()
+  webTimers = new Map()
+
+  /**
+   * Reproduce un sonido corto de alerta usando Web Audio API
+   */
+  playAlarmSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      if (!AudioCtx) return
+      const ctx = new AudioCtx()
+      const playTone = (freq, startOffset, duration) => {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.type = 'sine'
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset)
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset)
+        gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + startOffset + 0.03)
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration)
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+        osc.start(ctx.currentTime + startOffset)
+        osc.stop(ctx.currentTime + startOffset + duration)
+      }
+      playTone(880, 0, 0.18)
+      playTone(1046.5, 0.22, 0.25)
+    } catch {
+      // Ignorar si AudioContext está bloqueado por política del navegador
+    }
+  }
+
+  /**
+   * Solicita permisos de notificación en web o nativo y dispara una alerta/recordatorio manual.
+   */
+  async triggerManualReminder({ id, name, dose, instructions, type = 'medication', delayMinutes = 0 }) {
+    const icon = type === 'supplement' ? '🌿' : '💊'
+    const label = type === 'supplement' ? 'suplemento' : 'medicamento'
+    const title = `${icon} Recordatorio de ${label}: ${name}`
+    const body = `${dose || ''}${instructions ? ` — ${instructions}` : ' — Es momento de tu toma.'}`.trim()
+    const triggerAt = new Date(Date.now() + Math.max(0, Number(delayMinutes) || 0) * 60000)
+
+    const fireWebAlert = async () => {
+      this.playAlarmSound()
+      window.dispatchEvent(new CustomEvent('jcs-manual-alarm-fired', {
+        detail: { id, title, body, type, name, dose }
+      }))
+      if (typeof window !== 'undefined' && 'Notification' in window) {
+        try {
+          let perm = Notification.permission
+          if (perm === 'default') {
+            perm = await Notification.requestPermission()
+          }
+          if (perm === 'granted') {
+            new Notification(title, { body, tag: `jcs-${type}-${id}` })
+          }
+        } catch {
+          // Algunos Android WebViews no soportan new Notification(), el modal/toast visual ya cubrió el aviso
+        }
+      }
+    }
+
+    if (this.isNative) {
+      try {
+        const perm = await LocalNotifications.requestPermissions()
+        if (perm.display === 'granted') {
+          const alarmId = this.hashStringToInt(`manual_${type}_${id}_${delayMinutes}`) % 2147483000
+          if (delayMinutes <= 0) {
+            await LocalNotifications.schedule({
+              notifications: [{
+                title,
+                body,
+                id: alarmId,
+                schedule: { at: new Date(Date.now() + 1200), allowWhileIdle: true },
+                sound: 'default',
+                channelId: 'reminders',
+                extra: { type, url: '/dashboard', manual: true },
+              }]
+            })
+            await fireWebAlert()
+          } else {
+            await LocalNotifications.schedule({
+              notifications: [{
+                title,
+                body,
+                id: alarmId,
+                schedule: { at: triggerAt, allowWhileIdle: true },
+                sound: 'default',
+                channelId: 'reminders',
+                extra: { type, url: '/dashboard', manual: true },
+              }]
+            })
+          }
+          return { ok: true, triggerAt }
+        }
+      } catch (err) {
+        console.error('❌ Error al programar recordatorio manual nativo:', err)
+      }
+    }
+
+    // Web / Fallback con timer activo en sesión y notificación del navegador
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      try {
+        await Notification.requestPermission()
+      } catch {
+        // ignore
+      }
+    }
+
+    const timerKey = `${type}_${id}`
+    if (this.webTimers.has(timerKey)) {
+      clearTimeout(this.webTimers.get(timerKey))
+      this.webTimers.delete(timerKey)
+    }
+
+    if (delayMinutes <= 0) {
+      await fireWebAlert()
+      return { ok: true, triggerAt }
+    }
+
+    const timerId = setTimeout(() => {
+      fireWebAlert()
+      this.webTimers.delete(timerKey)
+    }, delayMinutes * 60000)
+    this.webTimers.set(timerKey, timerId)
+
+    return { ok: true, triggerAt }
+  }
 
   /**
    * Obtiene si la plataforma nativa actual cuenta con la configuración de Firebase
@@ -257,27 +383,50 @@ class NotificationService {
         console.log(`🗑️ Se cancelaron ${toCancel.length} alarmas de medicamentos anteriores.`);
       }
 
-      // Programar cada alarma para cada medicamento
+      // Programar cada alarma solo para medicamentos con alarma activada
       for (const med of medications) {
-        let schedulesList = [];
+        if (med.alarmEnabled === false) continue
+
+        const baseId = this.hashStringToInt(med.id) % 2147480000
+
+        // Consumo puntual con fecha/hora futura programada
+        if (med.isRecurring === false) {
+          if (med.takenAt) {
+            const targetDate = new Date(med.takenAt)
+            if (!Number.isNaN(targetDate.getTime()) && targetDate.getTime() > Date.now() + 5000) {
+              await LocalNotifications.schedule({
+                notifications: [{
+                  title: `💊 Toma programada: ${med.name}`,
+                  body: `${med.dose} - ${med.instructions || 'Consumo puntual programado'}`,
+                  id: baseId,
+                  schedule: { at: targetDate, allowWhileIdle: true },
+                  sound: 'default',
+                  channelId: 'reminders',
+                  extra: { type: 'medication', url: '/dashboard' },
+                }]
+              })
+            }
+          }
+          continue
+        }
+
+        let schedulesList = []
         if (med.schedules) {
           schedulesList = Array.isArray(med.schedules)
             ? med.schedules
             : typeof med.schedules === 'string'
               ? med.schedules.split(',').map(s => s.trim()).filter(Boolean)
-              : [];
+              : []
         }
 
-        const baseId = this.hashStringToInt(med.id);
-
         for (let index = 0; index < schedulesList.length; index++) {
-          const timeStr = schedulesList[index];
-          const parts = timeStr.split(':');
-          if (parts.length < 2) continue;
+          const timeStr = schedulesList[index]
+          const parts = timeStr.split(':')
+          if (parts.length < 2) continue
 
-          const hour = parseInt(parts[0], 10);
-          const minute = parseInt(parts[1], 10);
-          const alarmId = baseId + index;
+          const hour = parseInt(parts[0], 10)
+          const minute = parseInt(parts[1], 10)
+          const alarmId = baseId + index
 
           await LocalNotifications.schedule({
             notifications: [
@@ -295,8 +444,8 @@ class NotificationService {
                 extra: { type: 'medication', url: '/dashboard' }
               }
             ]
-          });
-          console.log(`✅ Alarma programada: ${med.name} a las ${timeStr} (ID: ${alarmId})`);
+          })
+          console.log(`✅ Alarma programada: ${med.name} a las ${timeStr} (ID: ${alarmId})`)
         }
       }
     } catch (err) {
@@ -331,27 +480,50 @@ class NotificationService {
         console.log(`🗑️ Se cancelaron ${toCancel.length} alarmas de suplementos anteriores.`);
       }
 
-      // Programar cada alarma para cada suplemento
+      // Programar cada alarma solo para suplementos con alarma activada
       for (const sup of supplements) {
-        let schedulesList = [];
+        if (sup.alarmEnabled === false) continue
+
+        const baseId = this.hashStringToInt(sup.id) % 2147480000
+
+        // Consumo puntual con fecha/hora futura programada
+        if (sup.isRecurring === false) {
+          if (sup.takenAt) {
+            const targetDate = new Date(sup.takenAt)
+            if (!Number.isNaN(targetDate.getTime()) && targetDate.getTime() > Date.now() + 5000) {
+              await LocalNotifications.schedule({
+                notifications: [{
+                  title: `🌿 Toma programada: ${sup.name}`,
+                  body: `${sup.dose} - ${sup.instructions || 'Consumo puntual programado'}`,
+                  id: baseId,
+                  schedule: { at: targetDate, allowWhileIdle: true },
+                  sound: 'default',
+                  channelId: 'reminders',
+                  extra: { type: 'supplement', url: '/dashboard' },
+                }]
+              })
+            }
+          }
+          continue
+        }
+
+        let schedulesList = []
         if (sup.schedules) {
           schedulesList = Array.isArray(sup.schedules)
             ? sup.schedules
             : typeof sup.schedules === 'string'
               ? sup.schedules.split(',').map(s => s.trim()).filter(Boolean)
-              : [];
+              : []
         }
 
-        const baseId = this.hashStringToInt(sup.id);
-
         for (let index = 0; index < schedulesList.length; index++) {
-          const timeStr = schedulesList[index];
-          const parts = timeStr.split(':');
-          if (parts.length < 2) continue;
+          const timeStr = schedulesList[index]
+          const parts = timeStr.split(':')
+          if (parts.length < 2) continue
 
-          const hour = parseInt(parts[0], 10);
-          const minute = parseInt(parts[1], 10);
-          const alarmId = baseId + index;
+          const hour = parseInt(parts[0], 10)
+          const minute = parseInt(parts[1], 10)
+          const alarmId = baseId + index
 
           await LocalNotifications.schedule({
             notifications: [
@@ -369,8 +541,8 @@ class NotificationService {
                 extra: { type: 'supplement', url: '/dashboard' }
               }
             ]
-          });
-          console.log(`✅ Alarma programada: ${sup.name} a las ${timeStr} (ID: ${alarmId})`);
+          })
+          console.log(`✅ Alarma programada: ${sup.name} a las ${timeStr} (ID: ${alarmId})`)
         }
       }
     } catch (err) {

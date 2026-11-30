@@ -41,18 +41,34 @@ router.get('/', async (req, res, next) => {
 // POST /api/medications — create medication
 router.post('/', async (req, res, next) => {
   try {
-    const { name, dose, frequency, schedules, instructions, familyMemberId } = req.body
+    const {
+      name,
+      dose,
+      frequency,
+      schedules,
+      instructions,
+      familyMemberId,
+      isRecurring = true,
+      alarmEnabled = true,
+      takenAt = null,
+    } = req.body
 
-    if (!name || !dose || !frequency) {
+    const recurringFlag = isRecurring !== false
+    const resolvedFrequency = (frequency && frequency.trim()) || (recurringFlag ? '' : 'Consumo puntual')
+
+    if (!name || !dose || !resolvedFrequency) {
       return res.status(400).json({ error: 'Nombre, dosis y frecuencia son requeridos' })
     }
 
     const payload = {
       userId: req.user.id,
-      name,
-      dose,
-      frequency,
-      schedules: schedules || [],
+      name: name.trim(),
+      dose: dose.trim(),
+      frequency: resolvedFrequency,
+      schedules: recurringFlag ? (schedules || []) : [],
+      isRecurring: recurringFlag,
+      alarmEnabled: alarmEnabled !== false,
+      takenAt: takenAt ? new Date(takenAt) : (recurringFlag ? null : new Date()),
       instructions: instructions || null,
     }
 
@@ -77,7 +93,16 @@ router.post('/', async (req, res, next) => {
 // PUT /api/medications/:id — update medication
 router.put('/:id', async (req, res, next) => {
   try {
-    const { name, dose, frequency, schedules, instructions } = req.body
+    const {
+      name,
+      dose,
+      frequency,
+      schedules,
+      instructions,
+      isRecurring,
+      alarmEnabled,
+      takenAt,
+    } = req.body
 
     const medication = await Medication.findOne({
       where: { id: req.params.id, userId: req.user.id }
@@ -87,10 +112,17 @@ router.put('/:id', async (req, res, next) => {
       return res.status(404).json({ error: 'Medicamento no encontrado' })
     }
 
-    if (name) medication.name = name
-    if (dose) medication.dose = dose
-    if (frequency) medication.frequency = frequency
-    if (schedules !== undefined) medication.schedules = schedules || []
+    if (name) medication.name = name.trim()
+    if (dose) medication.dose = dose.trim()
+    if (typeof isRecurring === 'boolean') medication.isRecurring = isRecurring
+    if (typeof alarmEnabled === 'boolean') medication.alarmEnabled = alarmEnabled
+    if (takenAt !== undefined) medication.takenAt = takenAt ? new Date(takenAt) : null
+    if (frequency !== undefined) {
+      medication.frequency = (frequency && frequency.trim()) || (medication.isRecurring === false ? 'Consumo puntual' : medication.frequency)
+    } else if (medication.isRecurring === false && !medication.frequency) {
+      medication.frequency = 'Consumo puntual'
+    }
+    if (schedules !== undefined) medication.schedules = medication.isRecurring === false ? [] : (schedules || [])
     if (instructions !== undefined) medication.instructions = instructions || null
 
     await medication.save()

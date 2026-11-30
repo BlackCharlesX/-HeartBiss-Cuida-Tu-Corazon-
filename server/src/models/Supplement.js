@@ -36,11 +36,26 @@ const Supplement = sequelize.define('Supplement', {
   frequency: {
     type: DataTypes.STRING(100),
     allowNull: false,
+    defaultValue: 'Consumo puntual',
   },
   schedules: {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: [],
+  },
+  isRecurring: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: true,
+  },
+  alarmEnabled: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: true,
+  },
+  takenAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
   },
   instructions: {
     type: DataTypes.TEXT,
