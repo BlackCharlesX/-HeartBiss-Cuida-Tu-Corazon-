@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { FaHeartbeat, FaFacebookF, FaTwitter, FaInstagram } from 'react-icons/fa'
+import { FaShieldAlt, FaQuestionCircle } from 'react-icons/fa'
 import { HiMail, HiPhone, HiLocationMarker } from 'react-icons/hi'
 import { useModules } from '../../context/ModuleContext'
 import { useTheme } from '../../context/ThemeContext'
@@ -50,24 +50,23 @@ export default function Footer() {
               Plataforma digital HeartBliss · Cuida tu Corazón para jóvenes de 18 a 29 años
               con información sobre enfermedades crónicas, nutracéuticos y programas de apoyo social.
             </p>
-            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
-              {[FaFacebookF, FaTwitter, FaInstagram].map((Icon, i) => (
-                <a key={i} href="#" style={{
-                  width: '36px', height: '36px',
-                  borderRadius: '50%',
-                  background: '#38211D',
-                  border: '1px solid rgba(200, 153, 83, 0.2)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: '#C89953',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.background = '#C89953'; e.currentTarget.style.color = '#1F1210' }}
-                onMouseLeave={e => { e.currentTarget.style.background = '#38211D'; e.currentTarget.style.color = '#C89953' }}
-                >
-                  <Icon size={14} />
-                </a>
-              ))}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', marginTop: '1rem' }}>
+              <Link to="/aviso-de-privacidad" style={{
+                display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+                padding: '0.4rem 0.85rem', borderRadius: '9999px',
+                background: '#38211D', border: '1px solid rgba(200, 153, 83, 0.25)',
+                color: '#C89953', textDecoration: 'none', fontSize: '0.78rem', fontWeight: '600',
+              }}>
+                <FaShieldAlt size={12} /> Aviso de Privacidad
+              </Link>
+              <Link to="/faq" style={{
+                display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+                padding: '0.4rem 0.85rem', borderRadius: '9999px',
+                background: '#38211D', border: '1px solid rgba(200, 153, 83, 0.25)',
+                color: '#E2D4C6', textDecoration: 'none', fontSize: '0.78rem', fontWeight: '600',
+              }}>
+                <FaQuestionCircle size={12} /> Preguntas Frecuentes
+              </Link>
             </div>
           </div>
 
@@ -128,7 +127,15 @@ export default function Footer() {
           color: '#A38A7C',
         }}>
           <p>© 2026 HeartBliss — Cuida tu Corazón. Todos los derechos reservados.</p>
-          <p>Ingredientes Naturales · Salud Cardiovascular Juvenil</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem' }}>
+            <Link to="/aviso-de-privacidad" style={{ color: '#C89953', textDecoration: 'none', fontWeight: '600' }}>
+              Aviso de Privacidad
+            </Link>
+            <Link to="/contacto" style={{ color: '#A38A7C', textDecoration: 'none', fontWeight: '600' }}>
+              Contacto
+            </Link>
+            <span>Ingredientes Naturales · Salud Cardiovascular Juvenil</span>
+          </div>
         </div>
       </div>
     </footer>

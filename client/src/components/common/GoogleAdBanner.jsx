@@ -8,6 +8,19 @@ import api from '../../services/api'
 const ADS_CACHE_KEY = 'jcs_google_ads_config'
 const ADMOB_ANDROID_TEST_BANNER = 'ca-app-pub-3940256099942544/6300978111'
 
+export function isAllowedAdRoute(pathname) {
+  const p = (pathname || '/').replace(/\/+$/, '') || '/'
+  return (
+    p === '/' ||
+    p === '/enfermedades' || p.startsWith('/enfermedades/') ||
+    p === '/noticias' || p.startsWith('/noticias/') ||
+    p.startsWith('/articulos/') ||
+    p === '/programas' ||
+    p === '/hecho-en-tamaulipas' || p.startsWith('/hecho-en-tamaulipas/') ||
+    p.startsWith('/nutraceuticos/')
+  )
+}
+
 export const DEFAULT_ADS_CONFIG = {
   isEnabled: true,
   previewMode: true,
@@ -190,8 +203,9 @@ export default function GoogleAdBanner({
   const isNative = Capacitor.isNativePlatform()
   const hasNativeAdMobPlugin = Boolean(window?.Capacitor?.Plugins?.AdMob)
 
+  const routeAllowed = forcePreview || isAllowedAdRoute(typeof window !== 'undefined' ? window.location.pathname : '/')
   const placementEnabled = effectiveConfig.placements?.[placement] !== false
-  const shouldRender = forcePreview || (effectiveConfig.isEnabled && placementEnabled)
+  const shouldRender = forcePreview || (routeAllowed && effectiveConfig.isEnabled && placementEnabled)
 
   const hasValidAdsense =
     typeof effectiveConfig.adsenseClientId === 'string' &&

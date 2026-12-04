@@ -231,6 +231,30 @@ export default function PrivacyPolicy() {
         </p>
       </div>
 
+      {/* 9. Publicidad, Cookies y Google AdSense */}
+      <div style={cardStyle}>
+        <h2 style={headingStyle}>
+          <FaShieldAlt style={{ color: 'var(--color-primary-500)' }} />
+          9. Publicidad, Cookies y Google AdSense
+        </h2>
+        <p style={paragraphStyle}>
+          Las secciones editoriales públicas de la plataforma (Inicio, Enfermedades Crónicas, Noticias, Programas Sociales y Hecho en Tamaulipas) pueden utilizar servicios de publicidad de terceros provistos por <strong>Google AdSense</strong> y <strong>Google AdMob</strong>. Tus datos médicos sensibles, expedientes clínicos y paneles privados (<em>Mi Salud</em>, <em>Panel Médico</em> y <em>Panel Admin</em>) nunca se utilizan para publicidad ni muestran anuncios.
+        </p>
+        <ul style={listStyle}>
+          <li>Google, como proveedor externo, utiliza cookies (incluida la cookie de publicidad de Google) para publicar anuncios relevantes basados en tus visitas anteriores a este u otros sitios web.</li>
+          <li>Puedes administrar o inhabilitar la publicidad personalizada en cualquier momento desde{' '}
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary-500)', fontWeight: '700' }}>
+              Configuración de Anuncios de Google
+            </a>.
+          </li>
+          <li>Para conocer cómo Google trata los datos en sus servicios publicitarios, consulta{' '}
+            <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary-500)', fontWeight: '700' }}>
+              Privacidad y Condiciones de Publicidad de Google
+            </a>.
+          </li>
+        </ul>
+      </div>
+
     </div>
   )
 }

@@ -1011,6 +1011,143 @@ export default function Home() {
         </section>
       )}
 
+      {/* ── Permanent Editorial Health Guides (Always Available) ── */}
+      <section style={{ padding: '4.5rem 1.5rem', background: 'var(--color-surface-50)', borderTop: '1px solid var(--color-surface-200)' }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              padding: '0.35rem 1rem',
+              borderRadius: '9999px',
+              background: dark ? '#2B1815' : '#E6DBC9',
+              color: dark ? '#C89953' : '#7A433A',
+              fontSize: '0.75rem',
+              fontWeight: '800',
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+              marginBottom: '0.75rem',
+            }}>
+              <FaBookMedical size={11} /> Educación Preventiva
+            </div>
+            <h2 style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.25rem)', fontWeight: '800', color: 'var(--color-surface-900)', marginBottom: '0.75rem', letterSpacing: '-0.02em' }}>
+              Guías Esenciales de Prevención Cardiovascular y ECNT
+            </h2>
+            <p style={{ fontSize: '1rem', color: 'var(--color-surface-500)', maxWidth: '680px', margin: '0 auto', lineHeight: 1.65 }}>
+              Artículos informativos basados en guías clínicas de prevención para identificar riesgos tempranos, fortalecer hábitos diarios y cuidar el corazón desde la juventud.
+            </p>
+          </div>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))',
+            gap: '1.5rem',
+          }}>
+            {[
+              {
+                tag: 'Cardiovascular',
+                title: 'Hipertensión arterial en jóvenes adultos (18–29 años): señales silenciosas y control',
+                body: 'La presión arterial elevada rara vez presenta síntomas evidentes en etapas tempranas, pero el estrés sostenido, el consumo excesivo de sodio y el sedentarismo pueden elevar las cifras por encima de 120/80 mmHg. Medir tu presión periódicamente, moderar embutidos y mantener una hidratación adecuada reduce significativamente el riesgo vascular a largo plazo.',
+                to: '/enfermedades',
+                cta: 'Explorar fichas de ECNT',
+              },
+              {
+                tag: 'Metabolismo',
+                title: 'Diabetes tipo 2 y salud metabólica: interpretación de glucosa y hábitos protectores',
+                body: 'Mantener la glucosa en ayuno dentro de rangos saludables (70 a 99 mg/dL) depende del equilibrio entre fibra dietética, descanso nocturno de calidad y actividad física regular. Aprender a leer etiquetas nutricionales y reducir bebidas azucaradas protege la sensibilidad a la insulina desde edades tempranas.',
+                to: '/enfermedades',
+                cta: 'Consultar guía metabólica',
+              },
+              {
+                tag: 'Nutrición Regional',
+                title: 'Alimentación cardioprotectora y nutracéuticos locales de Tamaulipas',
+                body: 'Incorporar alimentos ricos en antioxidantes naturales, omega-3, fibra soluble y fitoquímicos propios de la producción regional fortalece el perfil lipídico y contribuye a controlar colesterol y triglicéridos. Conoce los productos avalados que complementan una dieta balanceada.',
+                to: '/hecho-en-tamaulipas',
+                cta: 'Ver catálogo Hecho en Tamaulipas',
+              },
+              {
+                tag: 'Bienestar & Apoyo',
+                title: 'Actividad física, descanso y seguimiento continuo con respaldo comunitario',
+                body: 'Realizar al menos 150 minutos semanales de actividad aeróbica moderada, dormir entre 7 y 8 horas y acudir a valoraciones preventivas mejora la variabilidad cardíaca y el bienestar integral. Además, existen programas sociales enfocados en apoyar la prevención juvenil.',
+                to: '/programas',
+                cta: 'Descubrir programas de apoyo',
+              },
+            ].map((guide, idx) => (
+              <article
+                key={idx}
+                style={{
+                  padding: '1.75rem',
+                  borderRadius: '20px',
+                  background: 'var(--color-surface-100)',
+                  border: '1px solid var(--color-surface-200)',
+                  boxShadow: 'var(--shadow-card)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '1rem',
+                }}
+              >
+                <div>
+                  <span style={{
+                    display: 'inline-block',
+                    padding: '0.2rem 0.65rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.7rem',
+                    fontWeight: '700',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    background: dark ? 'rgba(200, 153, 83, 0.16)' : 'rgba(122, 67, 58, 0.1)',
+                    color: dark ? '#C89953' : '#7A433A',
+                    marginBottom: '0.75rem',
+                  }}>
+                    {guide.tag}
+                  </span>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--color-surface-900)', lineHeight: 1.35, margin: '0 0 0.65rem' }}>
+                    {guide.title}
+                  </h3>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--color-surface-600)', lineHeight: 1.68, margin: 0 }}>
+                    {guide.body}
+                  </p>
+                </div>
+
+                <Link
+                  to={guide.to}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    fontSize: '0.84rem',
+                    fontWeight: '700',
+                    color: 'var(--color-primary-500)',
+                    textDecoration: 'none',
+                  }}
+                >
+                  {guide.cta} <HiArrowRight />
+                </Link>
+              </article>
+            ))}
+          </div>
+
+          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+            <Link
+              to="/faq"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                fontSize: '0.88rem',
+                fontWeight: '700',
+                color: dark ? '#C89953' : '#7A433A',
+                textDecoration: 'underline',
+              }}
+            >
+              ¿Tienes dudas sobre el cuidado preventivo o el funcionamiento de la plataforma? Consulta las Preguntas Frecuentes
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section style={{
         padding: '5rem 1.5rem',

@@ -483,10 +483,12 @@ export default function Nutraceuticals() {
               </div>
             )}
 
-            {/* Google Ads Banner (Nutracéuticos - no invasivo al final del catálogo) */}
-            <div style={{ marginTop: '2.5rem' }}>
-              <GoogleAdBanner placement="nutraceuticals" variant="banner" />
-            </div>
+            {/* Google Ads Banner (Nutracéuticos - solo cuando hay productos visibles) */}
+            {filtered.length > 0 && (
+              <div style={{ marginTop: '2.5rem' }}>
+                <GoogleAdBanner placement="nutraceuticals" variant="banner" />
+              </div>
+            )}
           </>
         )}
       </section>

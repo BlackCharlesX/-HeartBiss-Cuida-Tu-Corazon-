@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ModuleProvider } from './context/ModuleContext'
 import Layout from './components/layout/Layout'
@@ -34,9 +35,102 @@ import OfflineBanner from './components/common/OfflineBanner'
 
 import UniversalMedicalHistory from './pages/UniversalMedicalHistory'
 
+function RouteSeoGuard() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const p = (pathname || '/').replace(/\/+$/, '') || '/'
+
+    const isNoIndex =
+      p === '/login' ||
+      p === '/registro' ||
+      p === '/recuperar' ||
+      p === '/reset-password' ||
+      p === '/chat' ||
+      p === '/nutraceuticos' ||
+      p.startsWith('/dashboard') ||
+      p.startsWith('/perfil') ||
+      p.startsWith('/analytics') ||
+      p.startsWith('/citas-virtuales') ||
+      p.startsWith('/historial-medico-universal') ||
+      p.startsWith('/admin') ||
+      p.startsWith('/doctor') ||
+      p.startsWith('/herramientas')
+
+    const isKnownPublic =
+      p === '/' ||
+      p === '/enfermedades' || p.startsWith('/enfermedades/') ||
+      p === '/programas' ||
+      p === '/noticias' || p.startsWith('/noticias/') ||
+      p.startsWith('/articulos/') ||
+      p === '/hecho-en-tamaulipas' || p.startsWith('/hecho-en-tamaulipas/') ||
+      p.startsWith('/nutraceuticos/') ||
+      p === '/contacto' ||
+      p === '/faq' ||
+      p === '/aviso-de-privacidad'
+
+    const robotsContent = isNoIndex || !isKnownPublic ? 'noindex, nofollow' : 'index, follow'
+    let metaRobots = document.querySelector('meta[name="robots"]')
+    if (!metaRobots) {
+      metaRobots = document.createElement('meta')
+      metaRobots.setAttribute('name', 'robots')
+      document.head.appendChild(metaRobots)
+    }
+    metaRobots.setAttribute('content', robotsContent)
+
+    const titles = {
+      '/': 'Cuida tu Corazón — HeartBliss | Salud Cardiovascular Juvenil',
+      '/enfermedades': 'Enfermedades Crónicas (ECNT) — Cuida tu Corazón',
+      '/noticias': 'Noticias y Artículos de Salud — Cuida tu Corazón',
+      '/programas': 'Programas Sociales — Cuida tu Corazón',
+      '/hecho-en-tamaulipas': 'Hecho en Tamaulipas (Nutracéuticos) — Cuida tu Corazón',
+      '/faq': 'Preguntas Frecuentes — Cuida tu Corazón',
+      '/aviso-de-privacidad': 'Aviso de Privacidad — Cuida tu Corazón',
+      '/contacto': 'Contacto y Sedes — Cuida tu Corazón',
+    }
+    if (titles[p]) {
+      document.title = titles[p]
+    }
+  }, [pathname])
+
+  return null
+}
+
+function NotFoundPage() {
+  return (
+    <section style={{ maxWidth: '720px', margin: '4rem auto', padding: '2rem 1.5rem', textAlign: 'center' }}>
+      <p style={{ fontSize: '0.85rem', fontWeight: '800', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-primary-500)', marginBottom: '0.5rem' }}>
+        Página no encontrada (404)
+      </p>
+      <h1 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)', fontWeight: '800', color: 'var(--color-surface-900)', marginBottom: '0.85rem' }}>
+        No encontramos el contenido que buscas
+      </h1>
+      <p style={{ fontSize: '0.98rem', color: 'var(--color-surface-600)', lineHeight: 1.7, marginBottom: '2rem' }}>
+        Es posible que el enlace haya cambiado o no exista. Explora nuestras guías educativas sobre salud cardiovascular,
+        noticias de prevención y programas sociales disponibles en HeartBliss — Cuida tu Corazón.
+      </p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.75rem' }}>
+        <Link to="/" style={{ padding: '0.7rem 1.35rem', borderRadius: '9999px', background: 'var(--color-primary-500)', color: '#fff', textDecoration: 'none', fontWeight: '700', fontSize: '0.9rem' }}>
+          Ir al Inicio
+        </Link>
+        <Link to="/enfermedades" style={{ padding: '0.7rem 1.35rem', borderRadius: '9999px', border: '1.5px solid var(--color-surface-300)', color: 'var(--color-surface-800)', textDecoration: 'none', fontWeight: '700', fontSize: '0.9rem' }}>
+          Enfermedades Crónicas
+        </Link>
+        <Link to="/noticias" style={{ padding: '0.7rem 1.35rem', borderRadius: '9999px', border: '1.5px solid var(--color-surface-300)', color: 'var(--color-surface-800)', textDecoration: 'none', fontWeight: '700', fontSize: '0.9rem' }}>
+          Noticias
+        </Link>
+        <Link to="/programas" style={{ padding: '0.7rem 1.35rem', borderRadius: '9999px', border: '1.5px solid var(--color-surface-300)', color: 'var(--color-surface-800)', textDecoration: 'none', fontWeight: '700', fontSize: '0.9rem' }}>
+          Programas Sociales
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteSeoGuard />
       <AuthProvider>
         <ModuleProvider>
           <Routes>
@@ -82,6 +176,7 @@ export default function App() {
                   <UniversalMedicalHistory />
                 </ProtectedRoute>
               } />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
             {/* Auth pages without layout (full-screen) */}
             <Route path="/login" element={<Login />} />

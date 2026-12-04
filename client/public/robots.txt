@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+Allow: /enfermedades
+Allow: /noticias
+Allow: /articulos
+Allow: /programas
+Allow: /hecho-en-tamaulipas
+Allow: /faq
+Allow: /aviso-de-privacidad
+Allow: /contacto
+
+Disallow: /login
+Disallow: /registro
+Disallow: /recuperar
+Disallow: /reset-password
+Disallow: /dashboard
+Disallow: /perfil
+Disallow: /analytics
+Disallow: /citas-virtuales
+Disallow: /historial-medico-universal
+Disallow: /admin
+Disallow: /doctor
+Disallow: /herramientas/
+Disallow: /api/
+
+Sitemap: https://cuidatucorazon.vercel.app/sitemap.xml

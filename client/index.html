@@ -13,10 +13,37 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
     <title>Cuida tu Corazón — HeartBliss</title>
-    <!-- Google AdSense Verification & Auto Ads Script -->
+    <meta name="description" content="HeartBliss — Cuida tu Corazón: plataforma informativa y preventiva del Instituto de la Juventud de Tamaulipas sobre enfermedades crónicas no transmisibles (diabetes, hipertensión, salud cardiovascular), nutrición, nutracéuticos locales y programas sociales para jóvenes." />
+    <link rel="canonical" href="https://cuidatucorazon.vercel.app/" />
+    <meta property="og:title" content="Cuida tu Corazón — HeartBliss | Salud Cardiovascular Juvenil" />
+    <meta property="og:description" content="Guías médicas validadas sobre hipertensión, diabetes, nutrición saludable, productos locales de Tamaulipas y programas de apoyo social." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <!-- Google AdSense Ownership Verification (Meta Tag) -->
     <meta name="google-adsense-account" content="ca-pub-5493176616479569" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5493176616479569"
-     crossorigin="anonymous" data-adsense-client="ca-pub-5493176616479569"></script>
+    <script>
+      (function () {
+        var rawPath = window.location.pathname || '/';
+        var p = rawPath.replace(/\/+$/, '') || '/';
+        var isEditorialRoute =
+          p === '/' ||
+          p === '/enfermedades' || p.indexOf('/enfermedades/') === 0 ||
+          p === '/noticias' || p.indexOf('/noticias/') === 0 ||
+          p.indexOf('/articulos/') === 0 ||
+          p === '/programas' ||
+          p === '/hecho-en-tamaulipas' || p.indexOf('/hecho-en-tamaulipas/') === 0 ||
+          p.indexOf('/nutraceuticos/') === 0;
+
+        if (isEditorialRoute) {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5493176616479569';
+          s.crossOrigin = 'anonymous';
+          s.setAttribute('data-adsense-client', 'ca-pub-5493176616479569');
+          document.head.appendChild(s);
+        }
+      })();
+    </script>
     <script>
       if (window.location.pathname === '/ads.txt') {
         document.documentElement.style.background = '#ffffff';
@@ -68,7 +95,31 @@
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width:960px;margin:2rem auto;padding:1.5rem;font-family:Inter,system-ui,sans-serif;color:#3A241F;">
+        <h1>HeartBliss — Cuida tu Corazón</h1>
+        <p>
+          Plataforma digital informativa y preventiva de salud cardiovascular y Enfermedades Crónicas No Transmisibles (ECNT)
+          para jóvenes de 18 a 29 años en Tamaulipas. Consulta guías clínicas validadas sobre hipertensión arterial, diabetes tipo 2,
+          nutrición saludable, productos nutracéuticos con distintivo Hecho en Tamaulipas y programas sociales de apoyo.
+        </p>
+        <nav aria-label="Secciones principales">
+          <ul>
+            <li><a href="/enfermedades">Enfermedades Crónicas (Diabetes, Hipertensión, Salud Cardiovascular)</a></li>
+            <li><a href="/noticias">Noticias y Artículos de Prevención en Salud</a></li>
+            <li><a href="/programas">Programas Sociales de Apoyo Juvenil</a></li>
+            <li><a href="/hecho-en-tamaulipas">Catálogo Hecho en Tamaulipas (Nutracéuticos)</a></li>
+            <li><a href="/faq">Preguntas Frecuentes</a></li>
+            <li><a href="/aviso-de-privacidad">Aviso de Privacidad</a></li>
+          </ul>
+        </nav>
+      </main>
+    </div>
+    <noscript>
+      <div style="max-width:860px;margin:1.5rem auto;padding:1rem;font-family:sans-serif;">
+        <p>Para utilizar las herramientas interactivas de HeartBliss — Cuida tu Corazón es necesario habilitar JavaScript en tu navegador.</p>
+      </div>
+    </noscript>
     <div id="google_translate_element" style="display: none;"></div>
     
     <script type="text/javascript">
