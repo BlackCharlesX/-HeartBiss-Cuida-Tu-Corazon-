@@ -13,12 +13,13 @@ export default function Footer() {
 
   const footerLinks = [
     { to: '/enfermedades', label: 'Enfermedades Crónicas', key: 'diseases' },
+    { to: '/guias', label: 'Guías de Salud', key: 'guides' },
     { to: '/programas', label: 'Programas Sociales', key: 'programs' },
     { to: '/hecho-en-tamaulipas', label: 'Nutracéuticos', key: 'hecho_en_tamaulipas' },
     { to: '/noticias', label: 'Noticias y Artículos', key: 'news' },
     { to: '/faq', label: 'Preguntas Frecuentes', key: 'faq' },
     { to: '/contacto', label: 'Contacto', key: 'contact' },
-  ].filter(l => isModuleEnabled(l.key))
+  ].filter(l => l.key === 'guides' || isModuleEnabled(l.key))
   return (
     <footer style={{
       background: 'linear-gradient(180deg, #2B1815 0%, #1F1210 100%)',

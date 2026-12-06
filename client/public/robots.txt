@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Allow: /enfermedades
+Allow: /guias
 Allow: /noticias
 Allow: /articulos
 Allow: /programas

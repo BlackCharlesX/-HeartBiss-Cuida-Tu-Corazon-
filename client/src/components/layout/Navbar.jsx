@@ -279,6 +279,7 @@ export default function Navbar() {
   const allLinks = [
     { to: '/', label: 'Inicio', key: 'home' },
     { to: '/enfermedades', label: 'Enfermedades', key: 'diseases' },
+    { to: '/guias', label: 'Guías', key: 'guides' },
     { to: '/programas', label: 'Programas', key: 'programs' },
     { to: '/hecho-en-tamaulipas', label: 'Nutracéuticos', key: 'hecho_en_tamaulipas' },
     { to: '/noticias', label: 'Noticias', key: 'news' },
@@ -286,18 +287,22 @@ export default function Navbar() {
     { to: '/faq', label: 'FAQ', key: 'faq' },
   ]
 
-  const links = allLinks.filter(l => l.key === 'home' || isModuleEnabled(l.key))
+  const links = allLinks.filter(l => l.key === 'home' || l.key === 'guides' || isModuleEnabled(l.key))
 
   const allMobileLinks = [
+    { to: '/guias', label: 'Guías', key: 'guides' },
     { to: '/programas', label: 'Programas', key: 'programs' },
     { to: '/hecho-en-tamaulipas', label: 'Nutracéuticos', key: 'hecho_en_tamaulipas' },
     { to: '/contacto', label: 'Contacto', key: 'contact' },
     { to: '/faq', label: 'FAQ', key: 'faq' },
   ]
 
-  const mobileLinks = allMobileLinks.filter(l => isModuleEnabled(l.key))
+  const mobileLinks = allMobileLinks.filter(l => l.key === 'guides' || isModuleEnabled(l.key))
 
   const isActive = (path) => {
+    if (path === '/guias') {
+      return location.pathname.startsWith('/guias')
+    }
     if (path === '/hecho-en-tamaulipas') {
       return location.pathname.startsWith('/hecho-en-tamaulipas') || location.pathname.startsWith('/nutraceuticos')
     }

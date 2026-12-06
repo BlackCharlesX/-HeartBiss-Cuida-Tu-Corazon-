@@ -1049,29 +1049,29 @@ export default function Home() {
                 tag: 'Cardiovascular',
                 title: 'Hipertensión arterial en jóvenes adultos (18–29 años): señales silenciosas y control',
                 body: 'La presión arterial elevada rara vez presenta síntomas evidentes en etapas tempranas, pero el estrés sostenido, el consumo excesivo de sodio y el sedentarismo pueden elevar las cifras por encima de 120/80 mmHg. Medir tu presión periódicamente, moderar embutidos y mantener una hidratación adecuada reduce significativamente el riesgo vascular a largo plazo.',
-                to: '/enfermedades',
-                cta: 'Explorar fichas de ECNT',
+                to: '/guias/hipertension-arterial-jovenes-guia-completa',
+                cta: 'Leer guía completa',
               },
               {
                 tag: 'Metabolismo',
                 title: 'Diabetes tipo 2 y salud metabólica: interpretación de glucosa y hábitos protectores',
                 body: 'Mantener la glucosa en ayuno dentro de rangos saludables (70 a 99 mg/dL) depende del equilibrio entre fibra dietética, descanso nocturno de calidad y actividad física regular. Aprender a leer etiquetas nutricionales y reducir bebidas azucaradas protege la sensibilidad a la insulina desde edades tempranas.',
-                to: '/enfermedades',
-                cta: 'Consultar guía metabólica',
+                to: '/guias/diabetes-tipo-2-prevencion-glucosa',
+                cta: 'Leer guía completa',
               },
               {
                 tag: 'Nutrición Regional',
                 title: 'Alimentación cardioprotectora y nutracéuticos locales de Tamaulipas',
-                body: 'Incorporar alimentos ricos en antioxidantes naturales, omega-3, fibra soluble y fitoquímicos propios de la producción regional fortalece el perfil lipídico y contribuye a controlar colesterol y triglicéridos. Conoce los productos avalados que complementan una dieta balanceada.',
-                to: '/hecho-en-tamaulipas',
-                cta: 'Ver catálogo Hecho en Tamaulipas',
+                body: 'Incorporar alimentos ricos en antioxidantes naturales, omega-3, fibra soluble y fitoquímicos propios de la producción regional fortalece el perfil lipídico y contribuye a controlar colesterol y triglicéridos. Conoce los compuestos bioactivos que complementan una dieta balanceada.',
+                to: '/guias/alimentacion-cardioprotectora-nutraceuticos-tamaulipas',
+                cta: 'Leer guía completa',
               },
               {
-                tag: 'Bienestar & Apoyo',
-                title: 'Actividad física, descanso y seguimiento continuo con respaldo comunitario',
-                body: 'Realizar al menos 150 minutos semanales de actividad aeróbica moderada, dormir entre 7 y 8 horas y acudir a valoraciones preventivas mejora la variabilidad cardíaca y el bienestar integral. Además, existen programas sociales enfocados en apoyar la prevención juvenil.',
-                to: '/programas',
-                cta: 'Descubrir programas de apoyo',
+                tag: 'Bienestar & Autocuidado',
+                title: 'Actividad física, sueño y manejo del estrés: tres pilares para un corazón fuerte',
+                body: 'Realizar al menos 150 minutos semanales de actividad aeróbica moderada, dormir entre 7 y 8 horas y acudir a valoraciones preventivas mejora la frecuencia cardíaca en reposo y el bienestar integral.',
+                to: '/guias/ejercicio-sueno-estres-salud-cardiaca',
+                cta: 'Leer guía completa',
               },
             ].map((guide, idx) => (
               <article
@@ -1129,7 +1129,24 @@ export default function Home() {
             ))}
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '2.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
+            <Link
+              to="/guias"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.8rem 1.75rem',
+                borderRadius: '9999px',
+                background: 'var(--color-primary-500)',
+                color: '#fff',
+                textDecoration: 'none',
+                fontWeight: '700',
+                fontSize: '0.92rem',
+              }}
+            >
+              Ver todas las guías de salud <HiArrowRight />
+            </Link>
             <Link
               to="/faq"
               style={{

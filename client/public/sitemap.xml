@@ -11,6 +11,41 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://cuidatucorazon.vercel.app/guias</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://cuidatucorazon.vercel.app/guias/hipertension-arterial-jovenes-guia-completa</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cuidatucorazon.vercel.app/guias/diabetes-tipo-2-prevencion-glucosa</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cuidatucorazon.vercel.app/guias/alimentacion-cardioprotectora-nutraceuticos-tamaulipas</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cuidatucorazon.vercel.app/guias/colesterol-trigliceridos-perfil-lipidico</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cuidatucorazon.vercel.app/guias/ejercicio-sueno-estres-salud-cardiaca</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cuidatucorazon.vercel.app/guias/monitoreo-preventivo-signos-vitales-casa</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://cuidatucorazon.vercel.app/noticias</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>

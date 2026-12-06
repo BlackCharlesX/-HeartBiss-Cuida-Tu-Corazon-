@@ -47,6 +47,124 @@ const STATUS_STYLES = {
   resubmit: { bg: '#ede9fe',   color: '#7c3aed', label: 'Reenvío solicitado' },
 }
 
+const OFFICIAL_FALLBACK_PROGRAMS = [
+  {
+    id: 'info-uneme-ecnt',
+    isInfoOnly: true,
+    name: 'Detección Oportuna y Control de Enfermedades Crónicas (ECNT)',
+    type: 'atencion_medica',
+    amount: 'Gratuito (sin seguridad social)',
+    responsibleInstitution: 'Secretaría de Salud de Tamaulipas — UNEME Enfermedades Crónicas',
+    objective: 'Brindar diagnóstico temprano, seguimiento médico multidisciplinario y control metabólico gratuito a jóvenes y adultos con riesgo o diagnóstico de diabetes mellitus, hipertensión arterial, dislipidemias u obesidad.',
+    benefits: 'Valoración médica periódica, medición de glucosa capilar, hemoglobina glucosilada, toma de presión arterial, perfil de lípidos y orientación en nutrición clínica y actividad física.',
+    requirements: [
+      'Identificación oficial vigente (INE) o CURP actualizada.',
+      'No contar con derechohabiencia en IMSS o ISSSTE (o acudir para orientación de referencia).',
+      'Acudir en ayuno de 8 horas si se agenda toma de química sanguínea.',
+    ],
+    targetDiseases: ['diabetes', 'hipertension', 'cardiovascular', 'todas'],
+    applicationProcess: 'Acude al Centro de Salud o Unidad de Especialidades Médicas (UNEME-EC) más cercana en tu municipio en Tamaulipas para solicitar tu valoración preventiva y apertura de expediente clínico.',
+    contactInfo: 'Centros de Salud Jurisdiccionales · Secretaría de Salud de Tamaulipas (Cd. Victoria y municipios)',
+  },
+  {
+    id: 'info-servicios-amigables',
+    isInfoOnly: true,
+    name: 'Servicios Amigables de Salud para Adolescentes y Jóvenes',
+    type: 'orientacion',
+    amount: 'Atención gratuita y confidencial',
+    responsibleInstitution: 'Centros de Salud Estatales — Programa de Atención a la Salud de la Adolescencia y Juventud',
+    objective: 'Ofrecer espacios confidenciales de asesoría preventiva, tamizaje de riesgo cardiometabólico, salud mental y orientación nutricional adaptada a jóvenes de 12 a 29 años.',
+    benefits: 'Consejería personalizada libre de estigmas, evaluación de índice de masa corporal (IMC), detección de factores de riesgo de tabaquismo o sedentarismo y canalización oportuna.',
+    requirements: [
+      'Tener entre 12 y 29 años de edad.',
+      'Presentar CURP o identificación escolar/oficial (opcional en primera orientación).',
+    ],
+    targetDiseases: ['todas'],
+    applicationProcess: 'Solicita atención en el módulo de Servicios Amigables dentro de tu Centro de Salud urbano o rural más cercano en horario matutino o vespertino.',
+    contactInfo: 'Módulos de Servicios Amigables · Red Estatal de Centros de Salud de Tamaulipas',
+  },
+  {
+    id: 'info-nutricion-ijt',
+    isInfoOnly: true,
+    name: 'Orientación Nutricional y Bienestar Cardiometabólico Juvenil',
+    type: 'orientacion',
+    amount: 'Asesoría preventiva gratuita',
+    responsibleInstitution: 'Instituto de la Juventud de Tamaulipas (IJT) — Área de Bienestar Integral',
+    objective: 'Promover hábitos de alimentación cardioprotectora, lectura de etiquetas nutricionales y adopción de alimentos funcionales regionales para prevenir sobrepeso, hipertensión y resistencia a la insulina en jóvenes de 18 a 29 años.',
+    benefits: 'Talleres comunitarios, guías de alimentación balanceada, vinculación con productores saludables de Hecho en Tamaulipas y seguimiento preventivo en la plataforma Cuida tu Corazón.',
+    requirements: [
+      'Residir en el Estado de Tamaulipas.',
+      'Registro gratuito en la plataforma HeartBliss — Cuida tu Corazón o asistencia a convocatorias presenciales del IJT.',
+    ],
+    targetDiseases: ['diabetes', 'hipertension', 'cardiovascular'],
+    applicationProcess: 'Consulta los avisos oficiales en la sección de Noticias o comunícate mediante el formulario de Contacto para conocer fechas de jornadas en tu municipio.',
+    contactInfo: 'contacto@heartbliss.mx · Ciudad Victoria, Tamaulipas',
+  },
+  {
+    id: 'info-jornadas-cardio',
+    isInfoOnly: true,
+    name: 'Jornadas Estatales de Activación Física y Prevención Cardiovascular',
+    type: 'apoyo_especie',
+    amount: 'Tamizaje e insumos preventivos gratuitos',
+    responsibleInstitution: 'Instituto del Deporte y Secretaría de Salud de Tamaulipas',
+    objective: 'Fomentar el ejercicio aeróbico regular, la detección rápida de hipertensión y glucosa elevada, y la entrega de material educativo preventivo en espacios públicos y universidades.',
+    benefits: 'Módulos itinerantes de toma gratuita de signos vitales, cálculo de riesgo cardiovascular, clases de activación física comunitaria y folletos informativos.',
+    requirements: [
+      'Asistencia presencial con ropa cómoda e hidratación.',
+      'Autorización médica básica en caso de padecer cardiopatía previa.',
+    ],
+    targetDiseases: ['hipertension', 'cardiovascular', 'diabetes'],
+    applicationProcess: 'Revisa las fechas publicadas en Noticias y acude directamente al módulo instalado en plazas públicas o planteles de educación media superior y superior.',
+    contactInfo: 'Brigadas de Salud Comunitaria y Deporte · Tamaulipas',
+  },
+  {
+    id: 'info-salud-mental',
+    isInfoOnly: true,
+    name: 'Red de Atención Psicológica, Manejo del Estrés y Salud Mental Juvenil',
+    type: 'atencion_medica',
+    amount: 'Atención gratuita',
+    responsibleInstitution: 'Secretaría de Salud — Centros Comunitarios de Salud Mental y Adicciones (CECOSAMA)',
+    objective: 'Atender el estrés crónico, ansiedad, trastornos del sueño y consumo de sustancias (incluido vapeo y tabaco), factores que impactan directamente la presión arterial y salud cardíaca juvenil.',
+    benefits: 'Terapia breve, psicoeducación para control de estrés y ansiedad, prevención de adicciones y seguimiento clínico confidencial.',
+    requirements: [
+      'Acudir personalmente o con familiar de apoyo para valoración inicial.',
+      'CURP o identificación oficial.',
+    ],
+    targetDiseases: ['cardiovascular', 'hipertension', 'respiratoria'],
+    applicationProcess: 'Comunícate a la Línea de la Vida (800 911 2000) o acude al CECOSAMA de tu localidad para agendar valoración psicológica sin costo.',
+    contactInfo: 'Línea de la Vida 800 911 2000 (24 horas, gratuita)',
+  },
+  {
+    id: 'info-imss-bienestar',
+    isInfoOnly: true,
+    name: 'Orientación para Acceso a Medicamentos, Estudios Básicos y Afiliación IMSS-Bienestar',
+    type: 'apoyo_economico',
+    amount: 'Cobertura pública sin costo para no derechohabientes',
+    responsibleInstitution: 'Servicios Públicos de Salud IMSS-Bienestar Tamaulipas',
+    objective: 'Facilitar que jóvenes sin seguridad social laboral puedan acceder de forma gratuita a consultas médicas, estudios de laboratorio de control y medicamentos esenciales para enfermedades crónicas.',
+    benefits: 'Ahorro directo en consulta general y de especialidad, cuadro básico de antihipertensivos e hipoglucemiantes, y análisis clínicos periódicos sin cuotas de recuperación.',
+    requirements: [
+      'CURP vigente y comprobante de domicilio reciente en México.',
+      'No estar afiliado actualmente a otro régimen de seguridad social (IMSS ordinario, ISSSTE, PEMEX, SEDENA).',
+    ],
+    targetDiseases: ['diabetes', 'hipertension', 'cardiovascular', 'respiratoria', 'cancer'],
+    applicationProcess: 'Realiza tu registro en línea en registro.imssbienestar.gob.mx o solicita apoyo presencial en el módulo de afiliación del hospital o centro de salud público más cercano.',
+    contactInfo: 'registro.imssbienestar.gob.mx · Módulos de Salud Pública Estatales',
+  },
+]
+
+function filterFallbackPrograms(typeFilter, searchQuery) {
+  const q = (searchQuery || '').trim().toLowerCase()
+  return OFFICIAL_FALLBACK_PROGRAMS.filter(p => {
+    const matchesType = !typeFilter || p.type === typeFilter
+    const matchesSearch = !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.responsibleInstitution.toLowerCase().includes(q) ||
+      p.objective.toLowerCase().includes(q)
+    return matchesType && matchesSearch
+  })
+}
+
 // ── Registration Modal ─────────────────────────────────────────
 function EnrollmentModal({ program, onClose, onSuccess }) {
   const [formData, setFormData] = useState({})
@@ -274,9 +392,10 @@ export default function Programs() {
       if (type) params.type = type
       if (search) params.search = search
       const res = await api.get('/programs', { params })
-      setPrograms(res.data.programs)
-    } catch (err) {
-      console.error('Error fetching programs:', err)
+      const apiPrograms = Array.isArray(res.data?.programs) ? res.data.programs : []
+      setPrograms(apiPrograms.length > 0 ? apiPrograms : filterFallbackPrograms(type, search))
+    } catch {
+      setPrograms(filterFallbackPrograms(type, search))
     } finally {
       setLoading(false)
     }
@@ -526,6 +645,22 @@ export default function Programs() {
                       >
                         ↺ Reenviar solicitud
                       </button>
+                    ) : program.isInfoOnly ? (
+                      <button
+                        type="button"
+                        onClick={() => setExpanded(isExpanded ? null : program.id)}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: '0.4rem',
+                          padding: '0.5rem 1rem', borderRadius: '2rem',
+                          border: `1.5px solid ${color}`,
+                          background: isExpanded ? color : 'white',
+                          color: isExpanded ? 'white' : color,
+                          fontSize: '0.8rem', fontWeight: '700', cursor: 'pointer',
+                          whiteSpace: 'nowrap', transition: 'all 0.2s',
+                        }}
+                      >
+                        {isExpanded ? 'Ocultar detalles' : 'Consultar requisitos'}
+                      </button>
                     ) : (
                       // Not enrolled — show register button
                       <button
@@ -682,6 +817,52 @@ export default function Programs() {
           <GoogleAdBanner placement="programs" variant="banner" />
         </div>
       )}
+
+      {/* Editorial guide on accessing public preventive health programs */}
+      <section style={{
+        marginTop: '3rem',
+        padding: '1.75rem',
+        borderRadius: 'var(--radius-xl)',
+        background: 'var(--color-surface-100)',
+        border: '1px solid var(--color-surface-200)',
+        boxShadow: 'var(--shadow-card)',
+      }}>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-surface-900)', margin: '0 0 0.75rem' }}>
+          Cómo acceder a servicios gratuitos de prevención cardiovascular en Tamaulipas
+        </h2>
+        <p style={{ fontSize: '0.93rem', color: 'var(--color-surface-600)', lineHeight: 1.75, marginBottom: '1rem' }}>
+          En México, las personas jóvenes de 18 a 29 años que presentan antecedentes familiares de diabetes, hipertensión arterial o
+          dislipidemias pueden solicitar chequeos preventivos periódicos sin esperar a que aparezcan síntomas graves. Las unidades
+          de primer nivel de atención y los módulos comunitarios realizan detecciones rápidas de presión arterial, peso, circunferencia
+          abdominal y glucosa capilar.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
+          <div style={{ padding: '1rem', borderRadius: '12px', background: 'var(--color-surface-50)', border: '1px solid var(--color-surface-200)' }}>
+            <h3 style={{ fontSize: '0.92rem', fontWeight: '700', color: 'var(--color-surface-900)', margin: '0 0 0.35rem' }}>
+              1. Prepara tu documentación básica
+            </h3>
+            <p style={{ fontSize: '0.84rem', color: 'var(--color-surface-600)', lineHeight: 1.6, margin: 0 }}>
+              Ten a la mano tu CURP actualizada, identificación oficial (INE) y comprobante de domicilio reciente para agilizar cualquier registro en centros públicos.
+            </p>
+          </div>
+          <div style={{ padding: '1rem', borderRadius: '12px', background: 'var(--color-surface-50)', border: '1px solid var(--color-surface-200)' }}>
+            <h3 style={{ fontSize: '0.92rem', fontWeight: '700', color: 'var(--color-surface-900)', margin: '0 0 0.35rem' }}>
+              2. Lleva tu bitácora preventiva
+            </h3>
+            <p style={{ fontSize: '0.84rem', color: 'var(--color-surface-600)', lineHeight: 1.6, margin: 0 }}>
+              Anotar tus lecturas recientes de presión arterial, glucosa en ayuno, estatura y peso facilita que el personal médico evalúe tu evolución con mayor precisión.
+            </p>
+          </div>
+          <div style={{ padding: '1rem', borderRadius: '12px', background: 'var(--color-surface-50)', border: '1px solid var(--color-surface-200)' }}>
+            <h3 style={{ fontSize: '0.92rem', fontWeight: '700', color: 'var(--color-surface-900)', margin: '0 0 0.35rem' }}>
+              3. Consulta las guías educativas
+            </h3>
+            <p style={{ fontSize: '0.84rem', color: 'var(--color-surface-600)', lineHeight: 1.6, margin: 0 }}>
+              Refuerza tu prevención con recomendaciones de alimentación, lectura de estudios clínicos y control diario en nuestras guías médicas informativas.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Enrollment modal */}
       {enrollModal && (

@@ -15,6 +15,7 @@ export function isAllowedAdRoute(pathname) {
     p === '/enfermedades' || p.startsWith('/enfermedades/') ||
     p === '/noticias' || p.startsWith('/noticias/') ||
     p.startsWith('/articulos/') ||
+    p === '/guias' || p.startsWith('/guias/') ||
     p === '/programas' ||
     p === '/hecho-en-tamaulipas' || p.startsWith('/hecho-en-tamaulipas/') ||
     p.startsWith('/nutraceuticos/')
@@ -211,6 +212,7 @@ export default function GoogleAdBanner({
     typeof effectiveConfig.adsenseClientId === 'string' &&
     effectiveConfig.adsenseClientId.trim().startsWith('ca-pub-')
   const resolvedSlotId = (slotId || effectiveConfig.adsenseSlotId || '').trim()
+  const hasValidAdsenseSlot = /^\d{6,20}$/.test(resolvedSlotId)
 
   const hasValidAdMob =
     isNative &&
@@ -280,7 +282,7 @@ export default function GoogleAdBanner({
   // Lazy Viewability: observe container so Google AdSense only loads when approaching viewport
   useEffect(() => {
     if (isInView) return
-    if (!shouldRender || usePreviewBanner || !hasValidAdsense) return
+    if (!shouldRender || usePreviewBanner || !hasValidAdsense || !hasValidAdsenseSlot) return
     const el = containerRef.current
     if (!el || typeof IntersectionObserver === 'undefined') {
       setIsInView(true)
@@ -297,11 +299,11 @@ export default function GoogleAdBanner({
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [isInView, shouldRender, usePreviewBanner, hasValidAdsense])
+  }, [isInView, shouldRender, usePreviewBanner, hasValidAdsense, hasValidAdsenseSlot])
 
   // Load Google AdSense script and push ad unit when visible in live web mode
   useEffect(() => {
-    if (!shouldRender || usePreviewBanner || !hasValidAdsense || !isInView) return
+    if (!shouldRender || usePreviewBanner || !hasValidAdsense || !hasValidAdsenseSlot || !isInView) return
     const clientId = effectiveConfig.adsenseClientId.trim()
     ensureAdsenseScript(clientId)
 
@@ -320,16 +322,16 @@ export default function GoogleAdBanner({
     }, 150)
 
     return () => clearTimeout(timer)
-  }, [shouldRender, usePreviewBanner, hasValidAdsense, isInView, effectiveConfig.adsenseClientId, resolvedSlotId, placement, variant])
+  }, [shouldRender, usePreviewBanner, hasValidAdsense, hasValidAdsenseSlot, isInView, effectiveConfig.adsenseClientId, resolvedSlotId, placement, variant])
 
   if (!shouldRender) return null
   if (dismissed && !forcePreview) return null
 
   const isInArticle = variant === 'in-article'
 
-  // Live Google AdSense Mode (if native AdMob only and no AdSense, native overlay renders outside WebView)
+  // Live Google AdSense Mode (if no numeric slot ID is configured yet, return null so Auto Ads handle layout without empty boxes)
   if (!usePreviewBanner) {
-    if (!hasValidAdsense) return null
+    if (!hasValidAdsense || !hasValidAdsenseSlot) return null
     return (
       <aside
         ref={containerRef}

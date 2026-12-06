@@ -32,6 +32,8 @@ import ChatBubble from './components/chat/ChatBubble'
 import CookieConsent from './components/layout/CookieConsent'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import OfflineBanner from './components/common/OfflineBanner'
+import Guides from './pages/Guides'
+import GuideDetail from './pages/GuideDetail'
 
 import UniversalMedicalHistory from './pages/UniversalMedicalHistory'
 
@@ -60,6 +62,7 @@ function RouteSeoGuard() {
     const isKnownPublic =
       p === '/' ||
       p === '/enfermedades' || p.startsWith('/enfermedades/') ||
+      p === '/guias' || p.startsWith('/guias/') ||
       p === '/programas' ||
       p === '/noticias' || p.startsWith('/noticias/') ||
       p.startsWith('/articulos/') ||
@@ -81,6 +84,7 @@ function RouteSeoGuard() {
     const titles = {
       '/': 'Cuida tu Corazón — HeartBliss | Salud Cardiovascular Juvenil',
       '/enfermedades': 'Enfermedades Crónicas (ECNT) — Cuida tu Corazón',
+      '/guias': 'Guías de Salud Cardiovascular y Prevención — Cuida tu Corazón',
       '/noticias': 'Noticias y Artículos de Salud — Cuida tu Corazón',
       '/programas': 'Programas Sociales — Cuida tu Corazón',
       '/hecho-en-tamaulipas': 'Hecho en Tamaulipas (Nutracéuticos) — Cuida tu Corazón',
@@ -138,6 +142,8 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/enfermedades" element={<Diseases />} />
               <Route path="/enfermedades/:id" element={<DiseaseDetail />} />
+              <Route path="/guias" element={<Guides />} />
+              <Route path="/guias/:slug" element={<GuideDetail />} />
               <Route path="/programas" element={<Programs />} />
               <Route path="/noticias" element={<News />} />
               <Route path="/noticias/:slug" element={<NewsDetail />} />
